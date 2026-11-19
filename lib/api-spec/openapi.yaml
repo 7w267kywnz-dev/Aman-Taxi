@@ -3,13 +3,25 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Shared demo ride-service API for the passenger app, driver app, and admin dashboard.
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: dashboard
+    description: Operational summary
+  - name: riders
+    description: Passenger records and saved places
+  - name: drivers
+    description: Driver records, availability, and verification
+  - name: rides
+    description: Fare estimates and ride lifecycle
+  - name: pricing
+    description: Fare rules and promotion codes
+  - name: support
+    description: Customer support tickets
 paths:
   /healthz:
     get:
@@ -24,7 +36,596 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get operational dashboard summary
+      responses:
+        "200":
+          description: Current counts and revenue totals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+  /riders:
+    get:
+      operationId: listRiders
+      tags: [riders]
+      summary: List riders
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Riders matching the search
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Rider"
+    post:
+      operationId: createRider
+      tags: [riders]
+      summary: Create a rider profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RiderInput"
+      responses:
+        "201":
+          description: Rider created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rider"
+        "409":
+          description: Phone number already registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /riders/{id}:
+    get:
+      operationId: getRider
+      tags: [riders]
+      summary: Get a rider
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Rider record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rider"
+        "404":
+          description: Rider not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /riders/{id}/saved-places:
+    put:
+      operationId: replaceRiderSavedPlaces
+      tags: [riders]
+      summary: Replace a rider's saved places
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavedPlacesInput"
+      responses:
+        "200":
+          description: Updated rider record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rider"
+        "404":
+          description: Rider not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /drivers:
+    get:
+      operationId: listDrivers
+      tags: [drivers]
+      summary: List drivers
+      parameters:
+        - name: availability
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/DriverAvailability"
+        - name: verificationStatus
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/VerificationStatus"
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Drivers matching the filters
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Driver"
+    post:
+      operationId: createDriver
+      tags: [drivers]
+      summary: Create a driver profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DriverInput"
+      responses:
+        "201":
+          description: Driver created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Driver"
+        "409":
+          description: Phone number already registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /drivers/{id}:
+    get:
+      operationId: getDriver
+      tags: [drivers]
+      summary: Get a driver
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Driver record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Driver"
+        "404":
+          description: Driver not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /drivers/{id}/availability:
+    patch:
+      operationId: setDriverAvailability
+      tags: [drivers]
+      summary: Set a driver's online availability
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DriverAvailabilityInput"
+      responses:
+        "200":
+          description: Updated driver record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Driver"
+        "404":
+          description: Driver not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Driver has an active trip
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /drivers/{id}/verification:
+    patch:
+      operationId: reviewDriverVerification
+      tags: [drivers]
+      summary: Approve or reject driver verification
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DriverVerificationInput"
+      responses:
+        "200":
+          description: Updated driver record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Driver"
+        "404":
+          description: Driver not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /fares/estimate:
+    post:
+      operationId: estimateFare
+      tags: [rides]
+      summary: Estimate a ride fare
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FareEstimateInput"
+      responses:
+        "200":
+          description: Fare breakdown and estimated arrival time
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FareEstimate"
+        "400":
+          description: Invalid category or promotion code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /rides/available:
+    get:
+      operationId: listAvailableRides
+      tags: [rides]
+      summary: List unassigned ride requests
+      responses:
+        "200":
+          description: Ride requests available to drivers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ride"
+  /rides:
+    get:
+      operationId: listRides
+      tags: [rides]
+      summary: List rides for riders, drivers, or operations
+      parameters:
+        - name: riderId
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - name: driverId
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/RideStatus"
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: Rides matching the filters
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ride"
+    post:
+      operationId: createRide
+      tags: [rides]
+      summary: Create a ride request with a server-calculated fare
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RideInput"
+      responses:
+        "201":
+          description: Ride request created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ride"
+        "400":
+          description: Invalid request or promotion code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Rider not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /rides/{id}:
+    get:
+      operationId: getRide
+      tags: [rides]
+      summary: Get a ride and its latest status
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Ride record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ride"
+        "404":
+          description: Ride not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /rides/{id}/status:
+    patch:
+      operationId: updateRideStatus
+      tags: [rides]
+      summary: Advance or cancel a ride
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RideStatusInput"
+      responses:
+        "200":
+          description: Updated ride record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ride"
+        "404":
+          description: Ride or driver not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Requested status transition is not allowed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /rides/{id}/ratings:
+    post:
+      operationId: rateRide
+      tags: [rides]
+      summary: Add a rider or driver rating
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RideRatingInput"
+      responses:
+        "200":
+          description: Updated ride record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ride"
+        "404":
+          description: Ride not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Ride is not complete or this rating already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /pricing:
+    get:
+      operationId: getPricing
+      tags: [pricing]
+      summary: Get current pricing rules
+      responses:
+        "200":
+          description: Current fare rules
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PricingRules"
+    put:
+      operationId: updatePricing
+      tags: [pricing]
+      summary: Replace current pricing rules
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PricingInput"
+      responses:
+        "200":
+          description: Updated fare rules
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PricingRules"
+  /promos:
+    get:
+      operationId: listPromos
+      tags: [pricing]
+      summary: List promotion codes
+      responses:
+        "200":
+          description: Promotion codes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Promo"
+    post:
+      operationId: createPromo
+      tags: [pricing]
+      summary: Create a promotion code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromoInput"
+      responses:
+        "201":
+          description: Promotion code created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Promo"
+        "409":
+          description: Promotion code already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /promos/{code}:
+    patch:
+      operationId: updatePromo
+      tags: [pricing]
+      summary: Update a promotion code
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromoUpdate"
+      responses:
+        "200":
+          description: Updated promotion code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Promo"
+        "404":
+          description: Promotion code not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /support-tickets:
+    get:
+      operationId: listSupportTickets
+      tags: [support]
+      summary: List support tickets
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/SupportTicketStatus"
+      responses:
+        "200":
+          description: Support tickets matching the filter
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SupportTicket"
+    post:
+      operationId: createSupportTicket
+      tags: [support]
+      summary: Create a support ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupportTicketInput"
+      responses:
+        "201":
+          description: Support ticket created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportTicket"
+  /support-tickets/{id}:
+    patch:
+      operationId: updateSupportTicket
+      tags: [support]
+      summary: Update a support ticket
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupportTicketUpdate"
+      responses:
+        "200":
+          description: Updated support ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportTicket"
+        "404":
+          description: Support ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
 components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
   schemas:
     HealthStatus:
       type: object
@@ -33,4 +634,572 @@ components:
           type: string
       required:
         - status
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+    DriverAvailability:
+      type: string
+      enum: [offline, online, on_trip]
+    VerificationStatus:
+      type: string
+      enum: [pending, approved, rejected]
+    RideCategory:
+      type: string
+      enum: [economy, comfort, vip, taxi]
+    PaymentMethod:
+      type: string
+      enum: [cash, sham_cash]
+    RideStatus:
+      type: string
+      enum: [requested, accepted, arrived, in_progress, completed, cancelled, rejected]
+    PromoDiscountType:
+      type: string
+      enum: [fixed, percent]
+    SupportTicketStatus:
+      type: string
+      enum: [open, in_progress, resolved]
+    CustomerRole:
+      type: string
+      enum: [rider, driver]
+    SavedPlace:
+      type: object
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 80
+        address:
+          type: string
+          minLength: 1
+          maxLength: 240
+      required: [label, address]
+    Rider:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: ["string", "null"]
+        rating:
+          type: number
+        tripCount:
+          type: integer
+        cancellationCount:
+          type: integer
+        savedPlaces:
+          type: array
+          items:
+            $ref: "#/components/schemas/SavedPlace"
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, phone, email, rating, tripCount, cancellationCount, savedPlaces, createdAt]
+    RiderInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        phone:
+          type: string
+          minLength: 5
+          maxLength: 40
+        email:
+          type: ["string", "null"]
+          format: email
+      required: [name, phone]
+    SavedPlacesInput:
+      type: object
+      properties:
+        savedPlaces:
+          type: array
+          maxItems: 30
+          items:
+            $ref: "#/components/schemas/SavedPlace"
+      required: [savedPlaces]
+    Driver:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        rating:
+          type: number
+        availability:
+          $ref: "#/components/schemas/DriverAvailability"
+        verificationStatus:
+          $ref: "#/components/schemas/VerificationStatus"
+        rejectionReason:
+          type: ["string", "null"]
+        vehicleType:
+          type: string
+        vehicleColor:
+          type: string
+        plate:
+          type: string
+        walletBalance:
+          type: integer
+        completedTrips:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - phone
+        - rating
+        - availability
+        - verificationStatus
+        - rejectionReason
+        - vehicleType
+        - vehicleColor
+        - plate
+        - walletBalance
+        - completedTrips
+        - createdAt
+    DriverInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        phone:
+          type: string
+          minLength: 5
+          maxLength: 40
+        vehicleType:
+          type: string
+          minLength: 1
+          maxLength: 80
+        vehicleColor:
+          type: string
+          minLength: 1
+          maxLength: 60
+        plate:
+          type: string
+          minLength: 1
+          maxLength: 40
+      required: [name, phone, vehicleType, vehicleColor, plate]
+    DriverAvailabilityInput:
+      type: object
+      properties:
+        availability:
+          type: string
+          enum: [offline, online]
+      required: [availability]
+    DriverVerificationInput:
+      type: object
+      properties:
+        verificationStatus:
+          type: string
+          enum: [approved, rejected]
+        rejectionReason:
+          type: ["string", "null"]
+      required: [verificationStatus]
+    PricingRules:
+      type: object
+      properties:
+        key:
+          type: string
+        baseFare:
+          type: integer
+        pricePerKm:
+          type: integer
+        waitingPerMinute:
+          type: integer
+        economyMultiplier:
+          type: number
+        comfortMultiplier:
+          type: number
+        vipMultiplier:
+          type: number
+        taxiMultiplier:
+          type: number
+        currency:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+      required: [key, baseFare, pricePerKm, waitingPerMinute, economyMultiplier, comfortMultiplier, vipMultiplier, taxiMultiplier, currency, updatedAt]
+    PricingInput:
+      type: object
+      properties:
+        baseFare:
+          type: integer
+          minimum: 0
+        pricePerKm:
+          type: integer
+          minimum: 0
+        waitingPerMinute:
+          type: integer
+          minimum: 0
+        economyMultiplier:
+          type: number
+          minimum: 0.1
+          maximum: 10
+        comfortMultiplier:
+          type: number
+          minimum: 0.1
+          maximum: 10
+        vipMultiplier:
+          type: number
+          minimum: 0.1
+          maximum: 10
+        taxiMultiplier:
+          type: number
+          minimum: 0.1
+          maximum: 10
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 8
+      required: [baseFare, pricePerKm, waitingPerMinute, economyMultiplier, comfortMultiplier, vipMultiplier, taxiMultiplier, currency]
+    Promo:
+      type: object
+      properties:
+        code:
+          type: string
+        discountType:
+          $ref: "#/components/schemas/PromoDiscountType"
+        discountValue:
+          type: integer
+        expiresOn:
+          type: ["string", "null"]
+          format: date
+        maxUses:
+          type: ["integer", "null"]
+        uses:
+          type: integer
+        active:
+          type: boolean
+      required: [code, discountType, discountValue, expiresOn, maxUses, uses, active]
+    PromoInput:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 2
+          maxLength: 32
+        discountType:
+          $ref: "#/components/schemas/PromoDiscountType"
+        discountValue:
+          type: integer
+          minimum: 1
+        expiresOn:
+          type: ["string", "null"]
+          format: date
+        maxUses:
+          type: ["integer", "null"]
+          minimum: 1
+        active:
+          type: boolean
+      required: [code, discountType, discountValue, active]
+    PromoUpdate:
+      type: object
+      properties:
+        discountType:
+          $ref: "#/components/schemas/PromoDiscountType"
+        discountValue:
+          type: integer
+          minimum: 1
+        expiresOn:
+          type: ["string", "null"]
+          format: date
+        maxUses:
+          type: ["integer", "null"]
+          minimum: 1
+        active:
+          type: boolean
+    FareEstimateInput:
+      type: object
+      properties:
+        distanceKm:
+          type: number
+          minimum: 0.1
+          maximum: 500
+        waitingMinutes:
+          type: integer
+          minimum: 0
+          maximum: 240
+          default: 0
+        category:
+          $ref: "#/components/schemas/RideCategory"
+        promoCode:
+          type: ["string", "null"]
+          maxLength: 32
+      required: [distanceKm, category]
+    FareEstimate:
+      type: object
+      properties:
+        baseFare:
+          type: integer
+        distanceFare:
+          type: integer
+        waitingFare:
+          type: integer
+        subtotal:
+          type: integer
+        discountAmount:
+          type: integer
+        totalFare:
+          type: integer
+        etaMinutes:
+          type: integer
+        currency:
+          type: string
+        appliedPromoCode:
+          type: ["string", "null"]
+      required: [baseFare, distanceFare, waitingFare, subtotal, discountAmount, totalFare, etaMinutes, currency, appliedPromoCode]
+    Ride:
+      type: object
+      properties:
+        id:
+          type: integer
+        referenceCode:
+          type: string
+        riderId:
+          type: integer
+        riderName:
+          type: string
+        driverId:
+          type: ["integer", "null"]
+        driverName:
+          type: ["string", "null"]
+        pickup:
+          type: string
+        destination:
+          type: string
+        distanceKm:
+          type: number
+        category:
+          $ref: "#/components/schemas/RideCategory"
+        paymentMethod:
+          $ref: "#/components/schemas/PaymentMethod"
+        promoCode:
+          type: ["string", "null"]
+        baseFare:
+          type: integer
+        subtotal:
+          type: integer
+        discountAmount:
+          type: integer
+        totalFare:
+          type: integer
+        etaMinutes:
+          type: integer
+        status:
+          $ref: "#/components/schemas/RideStatus"
+        cancellationReason:
+          type: ["string", "null"]
+        driverRating:
+          type: ["integer", "null"]
+        riderRating:
+          type: ["integer", "null"]
+        driverRatingTags:
+          type: array
+          items:
+            type: string
+        driverRatingNote:
+          type: ["string", "null"]
+        riderRatingTags:
+          type: array
+          items:
+            type: string
+        riderRatingNote:
+          type: ["string", "null"]
+        tipSyp:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - referenceCode
+        - riderId
+        - riderName
+        - driverId
+        - driverName
+        - pickup
+        - destination
+        - distanceKm
+        - category
+        - paymentMethod
+        - promoCode
+        - baseFare
+        - subtotal
+        - discountAmount
+        - totalFare
+        - etaMinutes
+        - status
+        - cancellationReason
+        - driverRating
+        - riderRating
+        - driverRatingTags
+        - driverRatingNote
+        - riderRatingTags
+        - riderRatingNote
+        - tipSyp
+        - createdAt
+        - updatedAt
+    RideInput:
+      type: object
+      properties:
+        riderId:
+          type: integer
+          minimum: 1
+        pickup:
+          type: string
+          minLength: 1
+          maxLength: 240
+        destination:
+          type: string
+          minLength: 1
+          maxLength: 240
+        distanceKm:
+          type: number
+          minimum: 0.1
+          maximum: 500
+        category:
+          $ref: "#/components/schemas/RideCategory"
+        paymentMethod:
+          $ref: "#/components/schemas/PaymentMethod"
+        promoCode:
+          type: ["string", "null"]
+          maxLength: 32
+      required: [riderId, pickup, destination, distanceKm, category, paymentMethod]
+    RideStatusInput:
+      type: object
+      properties:
+        status:
+          $ref: "#/components/schemas/RideStatus"
+        driverId:
+          type: ["integer", "null"]
+          minimum: 1
+        cancellationReason:
+          type: ["string", "null"]
+          maxLength: 240
+      required: [status]
+    RideRatingInput:
+      type: object
+      properties:
+        ratedRole:
+          type: string
+          enum: [driver, rider]
+        score:
+          type: integer
+          minimum: 1
+          maximum: 5
+        tags:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 60
+        note:
+          type: ["string", "null"]
+          maxLength: 500
+        tipSyp:
+          type: integer
+          minimum: 0
+          maximum: 100000000
+      required: [ratedRole, score]
+    SupportTicket:
+      type: object
+      properties:
+        id:
+          type: integer
+        customerRole:
+          $ref: "#/components/schemas/CustomerRole"
+        customerId:
+          type: integer
+        subject:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        status:
+          $ref: "#/components/schemas/SupportTicketStatus"
+        resolutionNotes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, customerRole, customerId, subject, category, description, status, resolutionNotes, createdAt, updatedAt]
+    SupportTicketInput:
+      type: object
+      properties:
+        customerRole:
+          $ref: "#/components/schemas/CustomerRole"
+        customerId:
+          type: integer
+          minimum: 1
+        subject:
+          type: string
+          minLength: 1
+          maxLength: 160
+        category:
+          type: string
+          enum: [lost_item, safety, billing, other]
+        description:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required: [customerRole, customerId, subject, category, description]
+    SupportTicketUpdate:
+      type: object
+      properties:
+        status:
+          $ref: "#/components/schemas/SupportTicketStatus"
+        resolutionNotes:
+          type: ["string", "null"]
+          maxLength: 2000
+      required: [status]
+    DashboardSummary:
+      type: object
+      properties:
+        totalRides:
+          type: integer
+        completedRides:
+          type: integer
+        cancelledRides:
+          type: integer
+        activeRides:
+          type: integer
+        onlineDrivers:
+          type: integer
+        driversOnTrip:
+          type: integer
+        pendingDrivers:
+          type: integer
+        totalRiders:
+          type: integer
+        totalRevenueSyp:
+          type: integer
+        cashRevenueSyp:
+          type: integer
+        shamCashRevenueSyp:
+          type: integer
+        openSupportTickets:
+          type: integer
+      required: [totalRides, completedRides, cancelledRides, activeRides, onlineDrivers, driversOnTrip, pendingDrivers, totalRiders, totalRevenueSyp, cashRevenueSyp, shamCashRevenueSyp, openSupportTickets]
 
