@@ -25,7 +25,7 @@ jobs:
 
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install --legacy-peer
 
       - name: Build web and sync Capacitor
         run: npm run build && npx cap sync android
