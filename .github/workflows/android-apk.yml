@@ -25,7 +25,10 @@ jobs:
           java-version: '17'
 
       - name: Install dependencies
-        run: npx pnpm@latest install --no-frozen-lockfile --config.strict-peer-dependencies=false --config.engine-strict=false
+        run: |
+          npx pnpm@10.28.0 config set strict-peer-dependencies false
+          npx pnpm@10.28.0 config set engine-strict false
+          npx pnpm@10.28.0 install --no-frozen-lockfile
 
       - name: Build web and sync Capacitor
         run: |
