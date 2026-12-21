@@ -6,9 +6,6 @@ branches: [ main ]
 jobs:
 build:
 runs-on: ubuntu-latest
-defaults:
-run:
-working-directory: artifacts/rihla
 steps:
 - name: Checkout repository
 uses: actions/checkout@v4
@@ -22,10 +19,13 @@ with:
 distribution: temurin
 java-version: 21
 - name: Install dependencies
+working-directory: artifacts/rihla
 run: npm ci || npm install
 - name: Build web app
+working-directory: artifacts/rihla
 run: npm run build
 - name: Sync Capacitor Android
+working-directory: artifacts/rihla
 run: npx cap sync android
 - name: Build Debug APK
 working-directory: artifacts/rihla/android
