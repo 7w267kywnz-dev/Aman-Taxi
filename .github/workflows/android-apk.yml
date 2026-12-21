@@ -1,3 +1,4 @@
+git rebase --abort
 cat << 'EOF' > .github/workflows/android-apk.yml
 name: Build Android APK
 
@@ -56,4 +57,6 @@ jobs:
           name: app-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
 EOF
-git add .github/workflows/android-apk.yml && git commit -m "Fix YAML syntax" && git push
+git add .github/workflows/android-apk.yml
+git commit -m "Fix workflow conflict"
+git push --force-with-lease origin main
