@@ -1,4 +1,2 @@
-packages:
-- '.'
-catalog:
-'@replit/vite-plugin-cartographer': ^0.2.7
+onlyBuiltDependencies:
+  - esbuild
