@@ -25,7 +25,7 @@ jobs:
 
 
       - name: Install dependencies
-        run: npm install -g pnpm && pnpm install --no-frozen-lockfile
+        run: npx pnpm@latest install --no-frozen-lockfile
 
       - name: Build web and sync Capacitor
         run: pnpm run build && npx cap sync android
