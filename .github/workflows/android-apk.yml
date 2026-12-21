@@ -31,6 +31,11 @@ jobs:
           npx pnpm@10.28.0 install --no-frozen-lockfile
 
       - name: Build web and sync Capacitor
+        env:
+          PORT: 5000
+        run: |
+          npm run build
+          npx cap sync android
         run: |
           npm run build
           npx cap sync android
