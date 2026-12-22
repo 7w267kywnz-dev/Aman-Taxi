@@ -576,6 +576,6 @@ function HomeRedirect() {
   return null;
 }
 function RootApp() {
-  return <QueryClientProvider client={queryClient}><TooltipProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/,'')}><App/></WouterRouter><Toaster/></TooltipProvider></QueryClientProvider>;
+  return <QueryClientProvider client={queryClient}><TooltipProvider><WouterRouter base="/"><App/></WouterRouter><Toaster/></TooltipProvider></QueryClientProvider>;
 }
 export default RootApp;
