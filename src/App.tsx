@@ -192,7 +192,7 @@ function Onboarding({lang}: {lang: Lang}) {
             <CarFront size={48} strokeWidth={2.2} />
           </div>
           <h1 style={{fontSize: 32, fontWeight: 800, margin: '0 0 8px', letterSpacing: -0.5}}>{txt(lang, 'أمان تكسي', 'Aman Taxi')}</h1>
-          <p style={{fontSize: 15, color: 'rgba(255,255,255,0.82)', margin: '0 0 28px'}}>{txt(lang, 'مشوارك الآمن والأسرع في مدينتك', 'Your safe and fast ride in the city')}</p>
+          <p style={{fontSize: 15, color: '#132711', margin: '0 0 28px'}}>{txt(lang, 'مشوارك الآمن والأسرع في مدينتك', 'Your safe and fast ride in the city')}</p>
           <button type="button" className="btn sun" onClick={(e) => {e.stopPropagation(); setStage('credentials');}} style={{width: '100%', justifyContent: 'center', border: 'none', cursor: 'pointer', fontSize: 15, padding: '12px 18px'}}>
             {txt(lang, 'ابدأ الآن', 'Get Started')}
           </button>
@@ -210,7 +210,7 @@ function Onboarding({lang}: {lang: Lang}) {
           </div>
           <div>
             <div style={{fontWeight: 800, fontSize: 20}}>{txt(lang, 'أمان تكسي', 'Aman Taxi')}</div>
-            <div style={{fontSize: 13, color: 'rgba(255,255,255,0.78)'}}>
+            <div style={{fontSize: 13, color: '#132711'}}>
               {stage === 'credentials' ? txt(lang, 'تسجيل الدخول برقم الهاتف وكلمة السر', 'Sign in with phone & password') : txt(lang, 'أدخل رمز التحقق المرسل إلى هاتفك', 'Enter the verification code sent to your phone')}
             </div>
           </div>
@@ -219,14 +219,14 @@ function Onboarding({lang}: {lang: Lang}) {
         {stage === 'credentials' ? (
           <form onSubmit={handleSendOtp} style={{display: 'flex', flexDirection: 'column', gap: 14}}>
             <div>
-              <label style={{display: 'block', fontSize: 13, marginBottom: 6, color: 'rgba(255,255,255,0.9)'}}>{txt(lang, 'رقم الهاتف', 'Phone Number')}</label>
+              <label style={{display: 'block', fontSize: 13, marginBottom: 6, color: '#132711'}}>{txt(lang, 'رقم الهاتف', 'Phone Number')}</label>
               <div style={{display: 'flex', gap: 8, direction: 'ltr'}}>
                 <span style={{display: 'inline-flex', alignItems: 'center', padding: '0 12px', borderRadius: 12, background: 'rgba(255,255,255,0.16)', color: '#fff', fontWeight: 600, fontSize: 14}}>+963</span>
                 <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="9XX XXX XXX" data-testid="input-phone" style={{flex: 1, padding: '12px 14px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.28)', background: 'rgba(255,255,255,0.96)', color: '#18362e', fontSize: 15, outline: 'none'}} />
               </div>
             </div>
             <div>
-              <label style={{display: 'block', fontSize: 13, marginBottom: 6, color: 'rgba(255,255,255,0.9)'}}>{txt(lang, 'كلمة السر', 'Password')}</label>
+              <label style={{display: 'block', fontSize: 13, marginBottom: 6, color: '#132711'}}>{txt(lang, 'كلمة السر', 'Password')}</label>
               <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={txt(lang, 'أدخل كلمة السر', 'Enter your password')} data-testid="input-password" style={{width: '100%', padding: '12px 14px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.28)', background: 'rgba(255,255,255,0.96)', color: '#18362e', fontSize: 15, outline: 'none', boxSizing: 'border-box'}} />
             </div>
             <button type="submit" disabled={busy} className="btn sun" data-testid="button-send-otp" style={{width: '100%', justifyContent: 'center', border: 'none', cursor: 'pointer', padding: '13px 18px', fontSize: 15, marginTop: 4}}>
@@ -235,7 +235,7 @@ function Onboarding({lang}: {lang: Lang}) {
           </form>
         ) : (
           <form onSubmit={handleVerifyOtp} style={{display: 'flex', flexDirection: 'column', gap: 14}}>
-            <div style={{fontSize: 13, color: 'rgba(255,255,255,0.88)'}}>{txt(lang, `تم إرسال رمز مكوّن من 4 أرقام إلى الرقم ${phone}`, `A 4-digit code was sent to ${phone}`)}</div>
+            <div style={{fontSize: 13, color: '#132711'}}>{txt(lang, `تم إرسال رمز مكوّن من 4 أرقام إلى الرقم ${phone}`, `A 4-digit code was sent to ${phone}`)}</div>
             <input type="text" inputMode="numeric" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} placeholder="1234" data-testid="input-otp" style={{width: '100%', padding: '13px 14px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.3)', background: 'rgba(255,255,255,0.96)', color: '#18362e', fontSize: 22, letterSpacing: 8, textAlign: 'center', fontWeight: 800, outline: 'none', direction: 'ltr', boxSizing: 'border-box'}} />
             <button type="submit" disabled={busy} className="btn sun" data-testid="button-verify-otp" style={{width: '100%', justifyContent: 'center', border: 'none', cursor: 'pointer', padding: '13px 18px', fontSize: 15}}>
               {busy ? txt(lang, 'جاري التحقق...', 'Verifying...') : txt(lang, 'تسجيل الدخول', 'Sign In')}
