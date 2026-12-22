@@ -102,7 +102,7 @@ function App() {
         <Route path="/driver"><DriverDesk lang={lang} state={state} patch={patch} notify={notify} driver={driver}/></Route>
         <Route path="/admin"><Admin lang={lang} state={state} patch={patch} notify={notify}/></Route>
         <Route path="/settings"><SettingsPage lang={lang} state={state} patch={patch} notify={notify}/></Route>
-        <Route component={NotFound}/>
+        <Route><Onboarding lang={lang}/></Route>
       </Switch>
     </ErrorBoundary>
     {toast && <div className="toast-note" role="status" data-testid="status-toast">{toast}</div>}
