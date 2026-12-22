@@ -84,7 +84,7 @@ function App() {
   const activeRide = state.rides.find(r => r.passengerId === state.passenger.id && ['waiting', 'accepted', 'arrived', 'started'].includes(r.status));
   const driver = state.drivers.find(d => d.id === 'd1')!;
   const activeNav = loc === '/' ? '/onboarding' : loc;
-  const navItems: [string, string, string][] = [['/rider', '', 'Rider'], ['/driver', '', 'Driver'], ['/admin', 'العمليات', 'Ops']];
+  const navItems: [string, string, string][] = [['/rider', '', 'Rider'], ['/driver', '', 'Driver']];
   return <div className="app-shell" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
     <header className="topbar">
       <Link href="/onboarding" className="brand" data-testid="link-rihla-home"><span className="brand-mark"><Navigation size={19} strokeWidth={2.6}/></span><span>امان</span></Link>
