@@ -52,7 +52,25 @@ jobs:
             sed -i "s/<string name=\"app_name\">.*<\/string>/<string name=\"app_name\">أمان تاكسي - سائق<\/string>/" android/app/src/main/res/values/strings.xml
             sed -i "s/<string name=\"title_activity_main\">.*<\/string>/<string name=\"title_activity_main\">أمان تاكسي - سائق<\/string>/" android/app/src/main/res/values/strings.xml
           fi
+      - name: Set Capacitor Server URL
+        run: |
+          if [ -f "capacitor.config.ts" ]; then
+            cat << 'EOF' > capacitor.config.ts
+import type { CapacitorConfig } from '@capacitor/cli';
 
+const config: CapacitorConfig = {
+  appId: 'com.amantaxi.driver',
+  appName: 'أمان تاكسي - سائق',
+  webDir: 'dist/public',
+  server: {
+    url: 'https://app1.77autoltd-lattakia.com/driver',
+    cleartext: false
+  }
+};
+
+export default config;
+EOF
+          fi
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleDebug
