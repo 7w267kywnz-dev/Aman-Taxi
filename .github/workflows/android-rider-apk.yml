@@ -47,4 +47,3 @@ jobs:
         with:
           name: rider-android-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-```eof
