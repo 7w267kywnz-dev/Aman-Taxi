@@ -40,7 +40,23 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-
+      - name: Set Capacitor Server URL
+        run: |
+          node - << 'EOF'
+          const fs = require('fs');
+          if (fs.existsSync('capacitor.config.ts')) {
+            const cfg = `import type { CapacitorConfig } from '@capacitor/cli';
+          const config: CapacitorConfig = {
+            appId: 'com.amantaxi.driver',
+            appName: 'أمان تاكسي - سائق',
+            webDir: 'dist/public',
+            server: { url: 'https://app1.77autoltd-lattakia.com/driver', cleartext: false }
+          };
+          export default config;
+          `;
+            fs.writeFileSync('capacitor.config.ts', cfg);
+          }
+          EOF
       - name: Sync Capacitor Android
         run: npx cap sync android
       - name: Set Driver Package & Name in Android
