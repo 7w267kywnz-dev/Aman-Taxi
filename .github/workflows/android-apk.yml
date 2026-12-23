@@ -23,6 +23,7 @@ jobs:
         env:
           VITE_APP_ROLE: driver
           PORT: 5173
+          BASE_PATH: /
         run: npm run build
 
       - name: Set Driver App ID & Name
