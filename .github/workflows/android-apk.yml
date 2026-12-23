@@ -17,7 +17,9 @@ jobs:
          
 
       - name: Install dependencies
-        run: npm install --legacy-peer-deps
+        run: |
+          npm install -g pnpm
+          pnpm install --no-frozen-lockfile
 
       - name: Build web app (Driver role)
         env:
