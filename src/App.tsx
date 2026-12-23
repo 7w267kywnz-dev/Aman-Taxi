@@ -295,7 +295,7 @@ function Rider({lang,state,patch,notify,activeRide}:{lang:Lang;state:State;patch
   const rateDriver=(rideId:string,value:number)=>{patch(s=>({...s,rides:s.rides.map(r=>r.id===rideId?{...r,rating:value}:r)}));setRating(value);notify(txt(lang,'شكراً لمشاركة تقييمك','Thanks for sharing your rating'));};
   return <main className="main-wrap">
     <PageHead eyebrow={txt(lang,'مساحة الراكب','RIDER SPACE')} title={txt(lang,'إلى أين نذهب؟','Where to today?')} subtitle={txt(lang,'مشوارك، بتفاصيل واضحة من البداية.','Your ride, with the details clear from the start.')} right={<span className="badge"><MapPin size={12}/> الاذقية · تجريبي</span>}/>
-    {state.passenger.cancellationCount>=2&&<div className="notice" data-testid="warning-cancellations">{txt(lang,`تنبيه: لديك ${state.passenger.cancellationCount} إلغاءات. قد يتوقف الحجز مؤقتاً بعد 3 إلغاءات.`,`Heads up: ${state.passenger.cancellationCount} cancellations. Booking may pause after 3.`)}</div>}
+    {state.passenger.cancellationCount>=2&&<div className="notice" data-testid="warning-cancellations">{txt(lang,`تنبيه: لديك ${state.passenger.cancellationCount} إلغاءات. قد يتوقف الحجز مؤقتاً بعد 3 إلغاءات.`,`Heads up: ${state.passenger.cancellationCount} cancellations. Booking may pause after 5.`)}</div>}
     <div className="tabs" role="tablist">
       {(['book','history','places','support'] as const).map(t=><button key={t} className={`tab ${tab===t?'active':''}`} onClick={()=>setTab(t)} data-testid={`tab-rider-${t}`}>{t==='book'?txt(lang,'حجز مشوار','Book a ride'):t==='history'?txt(lang,'رحلاتي','My trips'):t==='places'?txt(lang,'أماكني','Saved places'):txt(lang,'الدعم','Support')}</button>)}
     </div>
