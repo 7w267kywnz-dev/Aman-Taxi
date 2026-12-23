@@ -20,6 +20,7 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
+          cache: 'gradle'
 
       - name: Install dependencies
         run: |
@@ -120,7 +121,11 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          for i in 1 2 3; do
+            ./gradlew assembleDebug --rerun-tasks --no-daemon && break
+            echo "Gradle hit rate limit, retrying in 15s (attempt $i)..."
+            sleep 15
+          done
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
