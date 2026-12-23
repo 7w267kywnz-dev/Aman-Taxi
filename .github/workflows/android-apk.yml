@@ -52,25 +52,11 @@ jobs:
             sed -i "s/<string name=\"app_name\">.*<\/string>/<string name=\"app_name\">أمان تاكسي - سائق<\/string>/" android/app/src/main/res/values/strings.xml
             sed -i "s/<string name=\"title_activity_main\">.*<\/string>/<string name=\"title_activity_main\">أمان تاكسي - سائق<\/string>/" android/app/src/main/res/values/strings.xml
           fi
-      - name: Set Capacitor Server URL
+- name: Set Capacitor Server URL
         run: |
-          if [ -f "capacitor.config.ts" ]; then
-            cat << 'EOF' > capacitor.config.ts
-import type { CapacitorConfig } from '@capacitor/cli';
+          node -e "const fs=require('fs'); if(fs.existsSync('capacitor.config.ts')){ const cfg=\`import type { CapacitorConfig } from '@capacitor/cli';\nconst config: CapacitorConfig = {\n  appId: 'com.amantaxi.driver',\n  appName: 'أمان تاكسي - سائق',\n  webDir: 'dist/public',\n  server: { url: 'https://app1.77autoltd-lattakia.com/driver', cleartext: false }\n};\nexport default config;\n\`; fs.writeFileSync('capacitor.config.ts', cfg); }"
 
-const config: CapacitorConfig = {
-  appId: 'com.amantaxi.driver',
-  appName: 'أمان تاكسي - سائق',
-  webDir: 'dist/public',
-  server: {
-    url: 'https://app1.77autoltd-lattakia.com/driver',
-    cleartext: false
-  }
-};
 
-export default config;
-EOF
-          fi
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleDebug
