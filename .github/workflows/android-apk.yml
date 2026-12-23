@@ -33,7 +33,7 @@ jobs:
           const fs = require('fs');
           const cfg = `import type { CapacitorConfig } from '@capacitor/cli';
           const config: CapacitorConfig = {
-            appId: 'com.amantaxi.driver.app',
+            appId: 'com.amantaxi.driver',
             appName: 'أمان تاكسي - سائق',
             webDir: 'dist/public',
             server: {
@@ -53,8 +53,7 @@ jobs:
           const gradlePath = 'android/app/build.gradle';
           if (fs.existsSync(gradlePath)) {
             let gradle = fs.readFileSync(gradlePath, 'utf8');
-            gradle = gradle.replace(/applicationId\s+["'][^"']+["']/, "applicationId 'com.amantaxi.driver.app'");
-            gradle = gradle.replace(/namespace\s+["'][^"']+["']/, "namespace 'com.amantaxi.driver.app'");
+            gradle = gradle.replace(/applicationId\s+["'][^"']+["']/, "applicationId 'com.amantaxi.driver'");
             fs.writeFileSync(gradlePath, gradle);
           }
           const stringsPath = 'android/app/src/main/res/values/strings.xml';
@@ -79,39 +78,6 @@ jobs:
             echo "<!doctype html><html><head><meta charset='utf-8'><title>Aman Taxi</title></head><body></body></html>" > dist/public/index.html
           fi
 
-      - name: Inject Driver Role Into Android WebView
-        run: |
-          node - << 'EOF'
-          const fs = require('fs');
-          const path = 'android/app/src/main/java';
-          function walk(dir) {
-            if (!fs.existsSync(dir)) return;
-            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-              const full = `${dir}/${entry.name}`;
-              if (entry.isDirectory()) walk(full);
-              else if (entry.name === 'MainActivity.java') {
-                let src = fs.readFileSync(full, 'utf8');
-                if (!src.includes('AMAN_ROLE')) {
-                  src = src.replace(
-                    'super.onCreate(savedInstanceState);',
-                    `super.onCreate(savedInstanceState);
-                    if (this.bridge != null && this.bridge.getWebView() != null) {
-                      this.bridge.getWebView().postDelayed(() -> {
-                        this.bridge.getWebView().evaluateJavascript(
-                          "try{localStorage.setItem('role','driver');localStorage.setItem('app_role','driver');localStorage.setItem('AMAN_ROLE','driver');}catch(e){}",
-                          null
-                        );
-                      }, 800);
-                    }`
-                  );
-                  fs.writeFileSync(full, src);
-                }
-              }
-            }
-          }
-          walk(path);
-          EOF
-
       - name: Sync Capacitor Android
         run: |
           mkdir -p android/app/src/main/assets
@@ -121,11 +87,7 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          for i in 1 2 3; do
-            ./gradlew assembleDebug --rerun-tasks --no-daemon && break
-            echo "Gradle hit rate limit, retrying in 15s (attempt $i)..."
-            sleep 15
-          done
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
