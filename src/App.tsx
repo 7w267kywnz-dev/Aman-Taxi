@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 
 const queryClient = new QueryClient();
+const APP_ROLE = (import.meta.env.VITE_APP_ROLE as Role) || 'rider';
 type Lang = 'ar' | 'en';
 type Role = 'rider' | 'driver' | 'admin';
 type RideStatus = 'waiting' | 'accepted' | 'arrived' | 'started' | 'completed' | 'cancelled' | 'declined';
@@ -84,7 +85,10 @@ function App() {
   const activeRide = state.rides.find(r => r.passengerId === state.passenger.id && ['waiting', 'accepted', 'arrived', 'started'].includes(r.status));
   const driver = state.drivers.find(d => d.id === 'd1')!;
   const activeNav = loc === '/' ? '/onboarding' : loc;
-  const navItems: [string, string, string][] = [['/rider', '', 'Rider'], ['/driver', '', 'Driver']];
+  const navItems: [string, string, string][] =
+  APP_ROLE === 'driver'
+    ? [['/driver', 'السائق', 'Driver']]
+    : [['/rider', 'الراكب', 'Rider']];
   return <div className="app-shell" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
     <header className="topbar">
       <Link href="/onboarding" className="brand" data-testid="link-rihla-home"><span className="brand-mark"><Navigation size={19} strokeWidth={2.6}/></span><span>امان</span></Link>
@@ -176,7 +180,7 @@ function Onboarding({lang}: {lang: Lang}) {
     window.setTimeout(() => {
       localStorage.setItem('Aman Taxi-auth-phone', phone.trim());
       setBusy(false);
-      setLoc('/rider');
+     setLoc(APP_ROLE === 'driver' ? '/driver' : '/rider');
     }, 500);
   };
 
