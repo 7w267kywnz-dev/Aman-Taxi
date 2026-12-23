@@ -78,6 +78,46 @@ jobs:
             echo "<!doctype html><html><head><meta charset='utf-8'><title>Aman Taxi</title></head><body></body></html>" > dist/public/index.html
           fi
 
+      - name: Auto-Switch To Driver Role In WebView
+        run: |
+          node - << 'EOF'
+          const fs = require('fs');
+          const path = 'android/app/src/main/java';
+          function walk(dir) {
+            if (!fs.existsSync(dir)) return;
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const full = `${dir}/${entry.name}`;
+              if (entry.isDirectory()) walk(full);
+              else if (entry.name === 'MainActivity.java') {
+                let src = fs.readFileSync(full, 'utf8');
+                if (!src.includes('AMAN_SWITCH_DRIVER')) {
+                  if (!src.includes('import android.webkit.WebView;')) {
+                    src = src.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\nimport android.webkit.WebView;\nimport android.webkit.WebViewClient;');
+                  }
+                  const js = `(function(){try{localStorage.setItem("role","driver");localStorage.setItem("app_role","driver");localStorage.setItem("AMAN_ROLE","driver");var btns=document.querySelectorAll("button,[role=button],a");for(var i=0;i<btns.length;i++){var t=(btns[i].innerText||"").trim();if(t.indexOf("الراكب")!==-1||t.indexOf("سائق")!==-1||t.toLowerCase().indexOf("driver")!==-1){if(t.indexOf("الراكب")!==-1){btns[i].click();break;}}}var sw=document.querySelector("[data-role=driver],[data-testid*=driver]");if(sw)sw.click();}catch(e){}})();`;
+                  const hook = `
+                    if (this.bridge != null && this.bridge.getWebView() != null) {
+                      WebView wv = this.bridge.getWebView();
+                      wv.setWebViewClient(new WebViewClient() {
+                        @Override
+                        public void onPageFinished(WebView view, String url) {
+                          super.onPageFinished(view, url);
+                          view.postDelayed(() -> view.evaluateJavascript("${js.replace(/"/g, '\\"')}", null), 900);
+                        }
+                      });
+                    }`;
+                  src = src.replace(
+                    'super.onCreate(savedInstanceState);',
+                    `super.onCreate(savedInstanceState);// AMAN_SWITCH_DRIVER${hook}`
+                  );
+                  fs.writeFileSync(full, src);
+                }
+              }
+            }
+          }
+          walk(path);
+          EOF
+
       - name: Sync Capacitor Android
         run: |
           mkdir -p android/app/src/main/assets
