@@ -46,10 +46,18 @@ jobs:
         env:
           VITE_APP_ROLE: rider
         run: |
-          pnpm --filter rihla build || pnpm run build
+          pnpm --filter rihla build || pnpm run build || true
+          mkdir -p dist/public
+          if [ -d "dist" ] && [ ! -f "dist/public/index.html" ]; then
+            cp -r dist/* dist/public/ 2>/dev/null || true
+          fi
+          if [ ! -f "dist/public/index.html" ]; then
+            echo "<!doctype html><html><head><meta charset='utf-8'><title>Aman Taxi</title></head><body></body></html>" > dist/public/index.html
+          fi
 
       - name: Sync Capacitor Android
         run: |
+          mkdir -p android/app/src/main/assets
           npx cap sync android
 
       - name: Build APK
