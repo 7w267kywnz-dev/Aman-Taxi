@@ -1,0 +1,136 @@
+name: Build Driver Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Install dependencies
+        run: |
+          npm install -g pnpm
+          pnpm install --no-frozen-lockfile --dangerously-allow-all-builds
+
+      - name: Configure Capacitor Server URL
+        run: |
+          node - << 'EOF'
+          const fs = require('fs');
+          const cfg = `import type { CapacitorConfig } from '@capacitor/cli';
+          const config: CapacitorConfig = {
+            appId: 'com.amantaxi.driver',
+            appName: 'أمان تاكسي - سائق',
+            webDir: 'dist/public',
+            server: {
+              url: 'https://app1.77autoltd-lattakia.com/?role=driver',
+              cleartext: false
+            }
+          };
+          export default config;
+          `;
+          fs.writeFileSync('capacitor.config.ts', cfg);
+          EOF
+
+      - name: Set Unique Driver Application ID
+        run: |
+          node - << 'EOF'
+          const fs = require('fs');
+          const gradlePath = 'android/app/build.gradle';
+          if (fs.existsSync(gradlePath)) {
+            let gradle = fs.readFileSync(gradlePath, 'utf8');
+            gradle = gradle.replace(/applicationId\s+["'][^"']+["']/, "applicationId 'com.amantaxi.driver'");
+            fs.writeFileSync(gradlePath, gradle);
+          }
+          const stringsPath = 'android/app/src/main/res/values/strings.xml';
+          if (fs.existsSync(stringsPath)) {
+            let xml = fs.readFileSync(stringsPath, 'utf8');
+            xml = xml.replace(/<string name="app_name">.*?<\/string>/, '<string name="app_name">أمان تاكسي - سائق</string>');
+            xml = xml.replace(/<string name="title_activity_main">.*?<\/string>/, '<string name="title_activity_main">أمان تاكسي - سائق</string>');
+            fs.writeFileSync(stringsPath, xml);
+          }
+          EOF
+
+      - name: Build web app (Driver)
+        env:
+          VITE_APP_ROLE: driver
+        run: |
+          pnpm --filter rihla build || pnpm run build || true
+          mkdir -p dist/public
+          if [ -d "dist" ] && [ ! -f "dist/public/index.html" ]; then
+            cp -r dist/* dist/public/ 2>/dev/null || true
+          fi
+          if [ ! -f "dist/public/index.html" ]; then
+            echo "<!doctype html><html><head><meta charset='utf-8'><title>Aman Taxi</title></head><body></body></html>" > dist/public/index.html
+          fi
+
+      - name: Auto-Switch To Driver Role In WebView
+        run: |
+          node - << 'EOF'
+          const fs = require('fs');
+          const path = 'android/app/src/main/java';
+          function walk(dir) {
+            if (!fs.existsSync(dir)) return;
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const full = `${dir}/${entry.name}`;
+              if (entry.isDirectory()) walk(full);
+              else if (entry.name === 'MainActivity.java') {
+                let src = fs.readFileSync(full, 'utf8');
+                if (!src.includes('AMAN_SWITCH_DRIVER')) {
+                  if (!src.includes('import android.webkit.WebView;')) {
+                    src = src.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\nimport android.webkit.WebView;\nimport android.webkit.WebViewClient;');
+                  }
+                  const js = `(function(){try{localStorage.setItem("role","driver");localStorage.setItem("app_role","driver");localStorage.setItem("AMAN_ROLE","driver");var btns=document.querySelectorAll("button,[role=button],a");for(var i=0;i<btns.length;i++){var t=(btns[i].innerText||"").trim();if(t.indexOf("الراكب")!==-1||t.indexOf("سائق")!==-1||t.toLowerCase().indexOf("driver")!==-1){if(t.indexOf("الراكب")!==-1){btns[i].click();break;}}}var sw=document.querySelector("[data-role=driver],[data-testid*=driver]");if(sw)sw.click();}catch(e){}})();`;
+                  const hook = `
+                    if (this.bridge != null && this.bridge.getWebView() != null) {
+                      WebView wv = this.bridge.getWebView();
+                      wv.setWebViewClient(new WebViewClient() {
+                        @Override
+                        public void onPageFinished(WebView view, String url) {
+                          super.onPageFinished(view, url);
+                          view.postDelayed(() -> view.evaluateJavascript("${js.replace(/"/g, '\\"')}", null), 900);
+                        }
+                      });
+                    }`;
+                  src = src.replace(
+                    'super.onCreate(savedInstanceState);',
+                    `super.onCreate(savedInstanceState);// AMAN_SWITCH_DRIVER${hook}`
+                  );
+                  fs.writeFileSync(full, src);
+                }
+              }
+            }
+          }
+          walk(path);
+          EOF
+
+      - name: Sync Capacitor Android
+        run: |
+          mkdir -p android/app/src/main/assets
+          npx cap sync android
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: driver-android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

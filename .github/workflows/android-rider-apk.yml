@@ -1,0 +1,73 @@
+name: Build Rider Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install dependencies
+        run: |
+          npm install -g pnpm
+          pnpm install --no-frozen-lockfile --dangerously-allow-all-builds
+
+      - name: Configure Capacitor Server URL
+        run: |
+          node - << 'EOF'
+          const fs = require('fs');
+          const cfg = `import type { CapacitorConfig } from '@capacitor/cli';
+          const config: CapacitorConfig = {
+            appId: 'com.amantaxi.rider',
+            appName: 'أمان تاكسي - راكب',
+            webDir: 'dist/public',
+            server: { url: 'https://app1.77autoltd-lattakia.com', cleartext: false }
+          };
+          export default config;
+          `;
+          fs.writeFileSync('capacitor.config.ts', cfg);
+          EOF
+
+      - name: Build web app (Rider)
+        env:
+          VITE_APP_ROLE: rider
+        run: |
+          pnpm --filter rihla build || pnpm run build || true
+          mkdir -p dist/public
+          if [ -d "dist" ] && [ ! -f "dist/public/index.html" ]; then
+            cp -r dist/* dist/public/ 2>/dev/null || true
+          fi
+          if [ ! -f "dist/public/index.html" ]; then
+            echo "<!doctype html><html><head><meta charset='utf-8'><title>Aman Taxi</title></head><body></body></html>" > dist/public/index.html
+          fi
+
+      - name: Sync Capacitor Android
+        run: |
+          mkdir -p android/app/src/main/assets
+          npx cap sync android
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: rider-android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
