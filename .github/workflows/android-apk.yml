@@ -42,13 +42,8 @@ jobs:
           fi
       - name: Sync Capacitor Android
         run: |
-          echo "Checking Capacitor version..."
-          CORE_VERSION=$(node -p "require('@capacitor/core/package.json').version")
-          echo "Capacitor Core version: $CORE_VERSION"
-          echo "Installing matching Android package..."
-          pnpm add @capacitor/android@$CORE_VERSION
-          echo "Syncing Android..."
-          npx --yes @capacitor/cli sync android
+          mkdir -p android/app/src/main/assets
+          npx cap sync android
       # 7. Build APK
       - name: Build APK
         working-directory: android
