@@ -13,6 +13,17 @@ import {
 } from 'lucide-react';
 
 const queryClient = new QueryClient();
+const pathRole = typeof window !== 'undefined'
+  ? (window.location.pathname.startsWith('/admin')
+      ? 'admin'
+      : window.location.pathname.startsWith('/driver')
+        ? 'driver'
+        : window.location.pathname.startsWith('/rider')
+          ? 'rider'
+          : undefined)
+  : undefined;
+
+const APP_ROLE = (pathRole || import.meta.env.VITE_APP_ROLE || 'rider') as Role;
 type Lang = 'ar' | 'en';
 type Role = 'rider' | 'driver' | 'admin';
 type RideStatus = 'waiting' | 'accepted' | 'arrived' | 'started' | 'completed' | 'cancelled' | 'declined';
@@ -35,11 +46,11 @@ type State = {
   settings: { notifications: boolean; tripUpdates: boolean };
 };
 const seed: State = {
-  passenger: { id: 'p1', name: 'ليان خوري', phone: '+963 944 218 630', email: 'layan.k@example.com', tripCount: 18, cancellationCount: 1, savedPlaces: ['البيت · المزة', 'العمل · أبو رمانة'] },
+  passenger: { id: 'p1', name: 'ليان خوري', phone: '+963 944 218 630', email: 'layan.k@example.com', tripCount: 18, cancellationCount: 1, savedPlaces: ['البيت · الزراعة', 'الاوقاف ·  صليبة'] },
   drivers: [
-    { id: 'd1', name: 'سامر العلي', phone: '+963 933 481 205', rating: 4.9, availability: 'offline', verificationStatus: 'approved', vehicleType: 'سيدان', vehicleColor: 'فضي', plate: 'دمشق ٤٢٨١', walletBalance: 186500, completedTrips: 246 },
-    { id: 'd2', name: 'نور الدين حمود', phone: '+963 944 763 182', rating: 4.8, availability: 'online', verificationStatus: 'pending', vehicleType: 'سيدان', vehicleColor: 'أبيض', plate: 'دمشق ٧٣١٦', walletBalance: 72400, completedTrips: 83 },
-    { id: 'd3', name: 'رنا المصري', phone: '+963 988 104 772', rating: 4.7, availability: 'offline', verificationStatus: 'pending', vehicleType: 'عائلية', vehicleColor: 'كحلي', plate: 'ريف دمشق ١٩٥٣', walletBalance: 45900, completedTrips: 41 },
+    { id: 'd1', name: 'سامر العلي', phone: '+963 933 481 205', rating: 4.9, availability: 'offline', verificationStatus: 'approved', vehicleType: 'سيدان', vehicleColor: 'فضي', plate: 'سوريا ٤٢٨١', walletBalance: 186500, completedTrips: 246 },
+    { id: 'd2', name: 'نور الدين حمود', phone: '+963 944 763 182', rating: 4.8, availability: 'online', verificationStatus: 'pending', vehicleType: 'سيدان', vehicleColor: 'أبيض', plate: 'سوريا ٧٣١٦', walletBalance: 72400, completedTrips: 83 },
+    { id: 'd3', name: 'رنا المصري', phone: '+963 988 104 772', rating: 4.7, availability: 'offline', verificationStatus: 'pending', vehicleType: 'عائلية', vehicleColor: 'كحلي', plate: ' سوريا ١٩٥٣', walletBalance: 45900, completedTrips: 41 },
   ],
   rides: [
     { id: 'R-4821', passengerId: 'p1', driverId: 'd1', pickup: 'المزة · ساحة الهدى', destination: 'الحمرا · شارع العابد', category: 'rihla', estimatedFare: 28500, paymentMethod: 'cash', status: 'completed', createdAt: '2025-04-12T10:15:00', rating: 5 },
@@ -50,7 +61,7 @@ const seed: State = {
   pricing: { baseFare: 7000, pricePerKm: 3200, waitingPerMinute: 350, categoryMultipliers: { rihla: 1, comfort: 1.2, family: 1.45 } },
   settings: { notifications: true, tripUpdates: true },
 };
-const places = ['المزة · ساحة الهدى', 'الحمرا · شارع العابد', 'المالكي · دوار كيوان', 'باب توما · ساحة باب توما', 'أبو رمانة · حديقة المدفع', 'البرامكة · جامعة دمشق', 'ساحة الأمويين', 'شارع بغداد · مشفى الهلال'];
+const places = [' ·  ', 'دوار الازهري · دوار الزراعة ', 'الاميركان · دوار المحطة ', 'الزراعة · الكورنيش الجنوبي  ', 'اتستراد التربية · الكورنيش الغربي ', 'سوق التجار · جامعة اللاذقية', 'ساحة الشهداء', 'الشيخ ضاهر ·  شارع ميسلون'];
 const readState = (): State => {
   try {
     const raw = localStorage.getItem('rihla-demo-v1');
@@ -84,10 +95,13 @@ function App() {
   const activeRide = state.rides.find(r => r.passengerId === state.passenger.id && ['waiting', 'accepted', 'arrived', 'started'].includes(r.status));
   const driver = state.drivers.find(d => d.id === 'd1')!;
   const activeNav = loc === '/' ? '/onboarding' : loc;
-  const navItems: [string, string, string][] = [['/rider', 'راكب', 'Rider'], ['/driver', 'سائق', 'Driver'], ['/admin', 'العمليات', 'Ops']];
+  const navItems: [string, string, string][] =
+  APP_ROLE === 'driver'
+    ? [['/driver', 'السائق', 'Driver']]
+    : [['/rider', 'الراكب', 'Rider']];
   return <div className="app-shell" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
     <header className="topbar">
-      <Link href="/onboarding" className="brand" data-testid="link-rihla-home"><span className="brand-mark"><Navigation size={19} strokeWidth={2.6}/></span><span>رِحلة</span></Link>
+      <Link href="/onboarding" className="brand" data-testid="link-rihla-home"><span className="brand-mark"><Navigation size={19} strokeWidth={2.6}/></span><span>امان</span></Link>
       <nav className="top-links" aria-label={txt(lang, 'التنقل الرئيسي', 'Main navigation')}>
         {navItems.map(([href, ar, en]) => <Link key={href} href={href} data-testid={`nav-${href.slice(1)}`} className={`top-link ${activeNav === href ? 'active' : ''}`}>{txt(lang, ar, en)}</Link>)}
         <Link href="/settings" data-testid="nav-settings" className={`top-link ${activeNav === '/settings' ? 'active' : ''}`}><Settings2 size={14}/></Link>
@@ -102,7 +116,7 @@ function App() {
         <Route path="/driver"><DriverDesk lang={lang} state={state} patch={patch} notify={notify} driver={driver}/></Route>
         <Route path="/admin"><Admin lang={lang} state={state} patch={patch} notify={notify}/></Route>
         <Route path="/settings"><SettingsPage lang={lang} state={state} patch={patch} notify={notify}/></Route>
-        <Route component={NotFound}/>
+        
       </Switch>
     </ErrorBoundary>
     {toast && <div className="toast-note" role="status" data-testid="status-toast">{toast}</div>}
@@ -112,41 +126,150 @@ function App() {
 function PageHead({ eyebrow, title, subtitle, right }: {eyebrow: string; title: string; subtitle: string; right?: ReactNode}) {
   return <div className="page-head fade-up"><div><div className="eyebrow">{eyebrow}</div><h1 className="page-title">{title}</h1><p className="page-subtitle">{subtitle}</p></div>{right}</div>;
 }
+
 function RouteIllustration() {
-  return <div className="route-art" aria-label="مخطط تقريبي لشوارع دمشق" data-testid="illustration-route"><span className="map-label one">المزة</span><span className="map-label two">الحمرا</span><span className="map-label three">أبو رمانة</span><span className="route-pin pickup"><MapPin size={15}/></span><span className="route-pin drop"><MapPin size={15}/></span><span className="map-caption">مخطط توضيحي · دمشق</span></div>;
+  return (
+    <div
+      className="route-art"
+      aria-label="خريطة مدينة اللاذقية"
+      data-testid="illustration"
+      style={{ overflow: 'hidden', borderRadius: 18, minHeight: 280, border: '1px solid rgba(255,255,255,0.16)' }}
+    >
+      <iframe
+        title="خريطة اللاذقية"
+        src="https://www.openstreetmap.org/export/embed.html?bbox=35.735%2C35.485%2C35.845%2C35.565&layer=mapnik&marker=35.5317%2C35.7901"
+        style={{ width: '100%', height: '100%', minHeight: 280, border: 0 }}
+        loading="lazy"
+      />
+    </div>
+  );
 }
 function Onboarding({lang}: {lang: Lang}) {
-  const roles: {href: string; icon: ReactNode; title: [string,string]; description: [string,string]; action: [string,string]}[] = [
-    { href:'/rider', icon:<MapPin size={22}/>, title:['أحجز مشوارك','Book a ride'], description:['اختر وجهتك، شاهد السعر بوضوح، وتابع رحلتك خطوة بخطوة.','Set your destination, see the fare up front, and follow every step.'], action:['ابدأ كراكب','Continue as rider'] },
-    { href:'/driver', icon:<CarFront size={23}/>, title:['قد سيارتك','Drive with Rihla'], description:['أدر طلباتك وتوفرك ورصيد رحلاتك من مساحة السائق.','Manage requests, availability, and trip earnings in one place.'], action:['مساحة السائق','Open driver desk'] },
-    { href:'/admin', icon:<Users size={22}/>, title:['مركز العمليات','Operations desk'], description:['صورة واضحة للسائقين والرحلات والأسعار والدعم.','A clear view of drivers, trips, pricing, and support.'], action:['افتح العمليات','Open operations'] },
-  ];
-  return <main className="main-wrap">
-    <section className="hero-panel fade-up" style={{marginBottom:22}}>
-      <div className="eyebrow" style={{color:'#efc46a'}}>{txt(lang,'تنقّلٌ أوضح في دمشق','A clearer way around Damascus')}</div>
-      <h2>{txt(lang,'كل طريق يبدأ بخطوة مطمئنة.','Every trip starts with a little more certainty.')}</h2>
-      <p>{txt(lang,'رِحلة تجمع الناس الذين يحتاجون مشواراً، والسائقين الذين يعرفون المدينة جيداً. سعر واضح، تفاصيل قريبة، وخطوات سهلة.','Rihla brings together people who need a ride and drivers who know the city well. Clear prices, familiar places, and simple steps.')}</p>
-      <div className="role-nav"><Link href="/rider" className="btn sun" data-testid="button-book-entry">{txt(lang,'احجز مشواراً','Book a ride')} <ArrowLeft size={15}/></Link><span style={{fontSize:11,color:'#d4e2d7',alignSelf:'center'}}>{txt(lang,'نسخة تجريبية محلية','Local demo experience')}</span></div>
-    </section>
-    <div className="grid three-col">
-      {roles.map((role,i)=><Link href={role.href} key={role.href} className="surface role-card fade-up" style={{animationDelay:`${i*70}ms`}} data-testid={`card-role-${role.href.slice(1)}`}>
-        <div className="role-icon">{role.icon}</div><h3>{txt(lang,...role.title)}</h3><p>{txt(lang,...role.description)}</p>
-        <div className="role-bottom">{txt(lang,...role.action)} <ArrowLeft size={14}/></div>
-      </Link>)}
-    </div>
-    <section className="grid two-col" style={{marginTop:22}}>
-      <div className="surface card-pad"><div className="eyebrow">{txt(lang,'مصممة للمدينة','Made for the city')}</div><h2 className="section-title" style={{fontSize:23,marginBottom:15}}>{txt(lang,'من المزة إلى باب توما — ببساطة.','From Mezzeh to Bab Touma — simply.')}</h2><RouteIllustration/></div>
-      <div className="surface card-pad"><div className="eyebrow">{txt(lang,'تجربة توضيحية','Prototype, not a live service')}</div><h2 className="section-title">{txt(lang,'ابدأ من أي دور','Step into any role')}</h2><p className="section-note" style={{lineHeight:1.8}}>{txt(lang,'اختر دوراً للتنقل بين تجربة الراكب والسائق والعمليات. بيانات العرض تُحفظ على هذا الجهاز وتظهر في كل مساحة.','Choose a role to move between rider, driver, and operations views. Demo changes are saved on this device and shared across views.')}</p>
-        <div className="disclaimer"><ShieldCheck size={15} style={{verticalAlign:'middle',marginInlineEnd:6}}/>{txt(lang,'تسجيل الدخول برقم الهاتف للعرض فقط. لا تُرسل رسائل SMS ولا تُرفع وثائق هوية. الخرائط والدفع والمحادثة والتسويات غير متصلة.','Phone sign-in is visual only. No SMS or identity documents are sent. Maps, payments, chat, and settlements are not connected.')}</div>
-      </div>
-    </section>
-  </main>;
+  const [, setLoc] = useLocation();
+  const [stage, setStage] = useState<'splash' | 'credentials' | 'otp'>('splash');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [otp, setOtp] = useState('');
+  const [authMsg, setAuthMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (stage !== 'splash') return;
+    const timer = window.setTimeout(() => setStage('credentials'), 2200);
+    return () => window.clearTimeout(timer);
+  }, [stage]);
+
+  const handleSendOtp = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = phone.replace(/\D/g, '');
+    if (cleaned.length < 9) {
+      setAuthMsg(txt(lang, 'يرجى إدخال رقم هاتف صحيح (9 أرقام على الأقل).', 'Please enter a valid phone number (at least 9 digits).'));
+      return;
+    }
+    if (password.trim().length < 4) {
+      setAuthMsg(txt(lang, 'يرجى إدخال كلمة السر (4 خانات على الأقل).', 'Please enter a password (at least 4 characters).'));
+      return;
+    }
+    setBusy(true);
+    setAuthMsg('');
+    window.setTimeout(() => {
+      setBusy(false);
+      setStage('otp');
+      setAuthMsg(txt(lang, 'تم إرسال كود التحقق إلى رقمك (للتجربة أدخل 1234).', 'Verification code sent to your number (use 1234 for demo).'));
+    }, 500);
+  };
+
+  const handleVerifyOtp = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (otp.trim().length < 4) {
+      setAuthMsg(txt(lang, 'يرجى إدخال رمز التحقق المكوّن من 4 أرقام.', 'Please enter the 4-digit verification code.'));
+      return;
+    }
+    setBusy(true);
+    setAuthMsg('');
+    window.setTimeout(() => {
+      localStorage.setItem('Aman Taxi-auth-phone', phone.trim());
+      setBusy(false);
+     setLoc(APP_ROLE === 'driver' ? '/driver' : '/rider');
+    }, 500);
+  };
+
+  if (stage === 'splash') {
+    return (
+      <main className="main-wrap" style={{minHeight: 'calc(100vh - 90px)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+        <div
+          className="fade-up"
+          onClick={() => setStage('credentials')}
+          style={{width: '100%', maxWidth: 440, padding: '48px 28px', borderRadius: 28, background: 'linear-gradient(155deg, #1b4d3e 0%, #12332a 100%)', border: '1px solid rgba(239, 196, 106, 0.35)', boxShadow: '0 24px 60px rgba(18, 51, 42, 0.28)', textAlign: 'center', color: '#fff', cursor: 'pointer'}}
+        >
+          <div style={{width: 96, height: 96, margin: '0 auto 20px', borderRadius: 26, background: 'linear-gradient(135deg, #f3c969 0%, #d99f26 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 30px rgba(239, 196, 106, 0.35)', color: '#12332a'}}>
+            <CarFront size={48} strokeWidth={2.2} />
+          </div>
+          <h1 style={{fontSize: 32, fontWeight: 800, margin: '0 0 8px', letterSpacing: -0.5}}>{txt(lang, 'أمان تكسي', 'Aman Taxi')}</h1>
+          <p style={{fontSize: 15, color: '#132711', margin: '0 0 28px'}}>{txt(lang, 'مشوارك الآمن والأسرع في مدينتك', 'Your safe and fast ride in the city')}</p>
+          <button type="button" className="btn sun" onClick={(e) => {e.stopPropagation(); setStage('credentials');}} style={{width: '100%', justifyContent: 'center', border: 'none', cursor: 'pointer', fontSize: 15, padding: '12px 18px'}}>
+            {txt(lang, 'ابدأ الآن', 'Get Started')}
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="main-wrap" style={{minHeight: 'calc(100vh - 90px)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+      <section className="fade-up" style={{width: '100%', maxWidth: 440, padding: '32px 26px', borderRadius: 24, background: 'linear-gradient(155deg, #1b4d3e 0%, #12332a 100%)', border: '1px solid rgba(255, 255, 255, 0.16)', boxShadow: '0 22px 50px rgba(18, 51, 42, 0.24)', color: '#fff'}}>
+        <div style={{display: 'flex', alignItems: 'center', gap: 12, marginBottom: 22}}>
+          <div style={{width: 48, height: 48, borderRadius: 14, background: '#efc46a', color: '#12332a', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>
+            <CarFront size={26} />
+          </div>
+          <div>
+            <div style={{fontWeight: 800, fontSize: 20}}>{txt(lang, 'أمان تكسي', 'Aman Taxi')}</div>
+            <div style={{fontSize: 13, color: '#132711'}}>
+              {stage === 'credentials' ? txt(lang, 'تسجيل الدخول برقم الهاتف وكلمة السر', 'Sign in with phone & password') : txt(lang, 'أدخل رمز التحقق المرسل إلى هاتفك', 'Enter the verification code sent to your phone')}
+            </div>
+          </div>
+        </div>
+
+        {stage === 'credentials' ? (
+          <form onSubmit={handleSendOtp} style={{display: 'flex', flexDirection: 'column', gap: 14}}>
+            <div>
+              <label style={{display: 'block', fontSize: 13, marginBottom: 6, color: '#132711'}}>{txt(lang, 'رقم الهاتف', 'Phone Number')}</label>
+              <div style={{display: 'flex', gap: 8, direction: 'ltr'}}>
+                <span style={{display: 'inline-flex', alignItems: 'center', padding: '0 12px', borderRadius: 12, background: 'rgba(255,255,255,0.16)', color: '#fff', fontWeight: 600, fontSize: 14}}>+963</span>
+                <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="9XX XXX XXX" data-testid="input-phone" style={{flex: 1, padding: '12px 14px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.28)', background: 'rgba(255,255,255,0.96)', color: '#18362e', fontSize: 15, outline: 'none'}} />
+              </div>
+            </div>
+            <div>
+              <label style={{display: 'block', fontSize: 13, marginBottom: 6, color: '#132711'}}>{txt(lang, 'كلمة السر', 'Password')}</label>
+              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={txt(lang, 'أدخل كلمة السر', 'Enter your password')} data-testid="input-password" style={{width: '100%', padding: '12px 14px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.28)', background: 'rgba(255,255,255,0.96)', color: '#18362e', fontSize: 15, outline: 'none', boxSizing: 'border-box'}} />
+            </div>
+            <button type="submit" disabled={busy} className="btn sun" data-testid="button-send-otp" style={{width: '100%', justifyContent: 'center', border: 'none', cursor: 'pointer', padding: '13px 18px', fontSize: 15, marginTop: 4}}>
+              {busy ? txt(lang, 'جاري إرسال الكود...', 'Sending code...') : txt(lang, 'إرسال رمز التحقق', 'Send Verification Code')}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleVerifyOtp} style={{display: 'flex', flexDirection: 'column', gap: 14}}>
+            <div style={{fontSize: 13, color: '#132711'}}>{txt(lang, `تم إرسال رمز مكوّن من 4 أرقام إلى الرقم ${phone}`, `A 4-digit code was sent to ${phone}`)}</div>
+            <input type="text" inputMode="numeric" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} placeholder="1234" data-testid="input-otp" style={{width: '100%', padding: '13px 14px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.3)', background: 'rgba(255,255,255,0.96)', color: '#18362e', fontSize: 22, letterSpacing: 8, textAlign: 'center', fontWeight: 800, outline: 'none', direction: 'ltr', boxSizing: 'border-box'}} />
+            <button type="submit" disabled={busy} className="btn sun" data-testid="button-verify-otp" style={{width: '100%', justifyContent: 'center', border: 'none', cursor: 'pointer', padding: '13px 18px', fontSize: 15}}>
+              {busy ? txt(lang, 'جاري التحقق...', 'Verifying...') : txt(lang, 'تسجيل الدخول', 'Sign In')}
+            </button>
+            <button type="button" onClick={() => {setStage('credentials'); setOtp(''); setAuthMsg('');}} style={{padding: '10px 14px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.28)', background: 'transparent', color: '#fff', cursor: 'pointer', fontSize: 13}}>
+              {txt(lang, 'رجوع لتعديل الرقم أو كلمة السر', 'Back to edit phone or password')}
+            </button>
+          </form>
+        )}
+
+        {authMsg && <div style={{marginTop: 12, fontSize: 13, color: '#efc46a', fontWeight: 500, textAlign: 'center'}}>{authMsg}</div>}
+      </section>
+    </main>
+  );
 }
 
 function Rider({lang,state,patch,notify,activeRide}:{lang:Lang;state:State;patch:(fn:(s:State)=>State)=>void;notify:(s:string)=>void;activeRide?:Ride}) {
   const [tab,setTab]=useState<'book'|'history'|'places'|'support'>('book');
-  const [pickup,setPickup]=useState('المزة · ساحة الهدى');
-  const [destination,setDestination]=useState('الحمرا · شارع العابد');
+  const [pickup,setPickup]=useState(' الكورنيش الجنوبي·  الزراعة');
+  const [destination,setDestination]=useState('الكورنيش الجنوبي·  الزراعة');
   const [category,setCategory]=useState('rihla');
   const [payment,setPayment]=useState<'cash'|'sham'>('cash');
   const [promoInput,setPromoInput]=useState('');
@@ -181,20 +304,20 @@ function Rider({lang,state,patch,notify,activeRide}:{lang:Lang;state:State;patch
   };
   const rateDriver=(rideId:string,value:number)=>{patch(s=>({...s,rides:s.rides.map(r=>r.id===rideId?{...r,rating:value}:r)}));setRating(value);notify(txt(lang,'شكراً لمشاركة تقييمك','Thanks for sharing your rating'));};
   return <main className="main-wrap">
-    <PageHead eyebrow={txt(lang,'مساحة الراكب','RIDER SPACE')} title={txt(lang,'إلى أين نذهب؟','Where to today?')} subtitle={txt(lang,'مشوارك، بتفاصيل واضحة من البداية.','Your ride, with the details clear from the start.')} right={<span className="badge"><MapPin size={12}/> دمشق · تجريبي</span>}/>
-    {state.passenger.cancellationCount>=2&&<div className="notice" data-testid="warning-cancellations">{txt(lang,`تنبيه: لديك ${state.passenger.cancellationCount} إلغاءات. قد يتوقف الحجز مؤقتاً بعد 3 إلغاءات.`,`Heads up: ${state.passenger.cancellationCount} cancellations. Booking may pause after 3.`)}</div>}
+    <PageHead eyebrow={txt(lang,'مساحة الراكب','RIDER SPACE')} title={txt(lang,'إلى أين نذهب؟','Where to today?')} subtitle={txt(lang,'مشوارك، بتفاصيل واضحة من البداية.','Your ride, with the details clear from the start.')} right={<span className="badge"><MapPin size={12}/> الاذقية · تجريبي</span>}/>
+    {state.passenger.cancellationCount>=2&&<div className="notice" data-testid="warning-cancellations">{txt(lang,`تنبيه: لديك ${state.passenger.cancellationCount} إلغاءات. قد يتوقف الحجز مؤقتاً بعد 3 إلغاءات.`,`Heads up: ${state.passenger.cancellationCount} cancellations. Booking may pause after 5.`)}</div>}
     <div className="tabs" role="tablist">
       {(['book','history','places','support'] as const).map(t=><button key={t} className={`tab ${tab===t?'active':''}`} onClick={()=>setTab(t)} data-testid={`tab-rider-${t}`}>{t==='book'?txt(lang,'حجز مشوار','Book a ride'):t==='history'?txt(lang,'رحلاتي','My trips'):t==='places'?txt(lang,'أماكني','Saved places'):txt(lang,'الدعم','Support')}</button>)}
     </div>
     {tab==='book'&&!activeRide&&<div className="grid two-col">
       <section className="surface card-pad">
-        <h2 className="section-title">{txt(lang,'خطتك تبدأ هنا','Plan your ride')}</h2><p className="section-note">{txt(lang,'اختر موقعاً من دمشق، والسعر يتحدث تلقائياً.','Choose a Damascus location; the estimate updates automatically.')}</p>
+        <h2 className="section-title">{txt(lang,'خطتك تبدأ هنا','Plan your ride')}</h2><p className="section-note">{txt(lang,'اختر موقعاً من الاذقية، والسعر يتحدث تلقائياً.','Choose a Damascus location; the estimate updates automatically.')}</p>
         <div className="field"><label htmlFor="pickup">{txt(lang,'نقطة الانطلاق','Pickup')}</label><div className="input-icon"><MapPin size={16}/><select id="pickup" value={pickup} onChange={e=>setPickup(e.target.value)} data-testid="select-pickup">{places.map(p=><option key={p}>{p}</option>)}</select></div></div>
         <div className="field"><label htmlFor="destination">{txt(lang,'إلى أين؟','Destination')}</label><div className="input-icon"><Navigation size={16}/><select id="destination" value={destination} onChange={e=>setDestination(e.target.value)} data-testid="select-destination">{places.map(p=><option key={p}>{p}</option>)}</select></div></div>
         <div className="route-line"><div className="ride-line"><div className="timeline"><b/><i/><b style={{background:'#d97860'}}/></div><div><div className="location-text">{pickup}</div><div className="location-sub" style={{marginBottom:15}}>{txt(lang,'نقطة الالتقاء','Pickup point')}</div><div className="location-text">{destination}</div><div className="location-sub">{txt(lang,`مسافة تقديرية ${distance.toFixed(1)} كم` ,`About ${distance.toFixed(1)} km`)}</div></div></div></div>
         <hr className="divider"/>
         <div className="section-title" style={{fontSize:14,marginBottom:12}}>{txt(lang,'اختر فئة الرحلة','Choose a ride')}</div>
-        {[['rihla',txt(lang,'رِحلة','Rihla'),txt(lang,'مشوار يومي مريح','Everyday ride'),CarFront],['comfort',txt(lang,'راحة','Comfort'),txt(lang,'مساحة وهدوء أكثر','A little more room'),Sparkles],['family',txt(lang,'عائلية','Family'),txt(lang,'للمشاوير مع العائلة','Room for the family'),Users]].map(([key,name,desc,Icon])=>{
+        {[['rihla',txt(lang,'امان','Aman'),txt(lang,'مشوار يومي مريح','Everyday ride'),CarFront],['comfort',txt(lang,'راحة','Comfort'),txt(lang,'مساحة وهدوء أكثر','A little more room'),Sparkles],['family',txt(lang,'عائلية','Family'),txt(lang,'للمشاوير مع العائلة','Room for the family'),Users]].map(([key,name,desc,Icon])=>{
           const IconComponent=Icon as typeof CarFront;
           const itemFare=Math.round((state.pricing.baseFare+distance*state.pricing.pricePerKm)*(state.pricing.categoryMultipliers[key as string]||1));
           return <div key={key as string} className={`fare-option ${category===key?'selected':''}`} onClick={()=>setCategory(key as string)} onKeyDown={e=>e.key==='Enter'&&setCategory(key as string)} role="button" tabIndex={0} data-testid={`option-category-${key}`}>
@@ -250,7 +373,7 @@ function Rider({lang,state,patch,notify,activeRide}:{lang:Lang;state:State;patch
       {state.tickets.filter(t=>t.customerName===state.passenger.name).map(t=><div className="settings-row" key={t.id} data-testid={`rider-ticket-${t.id}`}><div className="person"><span className="fare-icon"><CircleHelp size={16}/></span><div><strong>{t.subject}</strong><small>{t.id} · {dateLabel(t.createdAt,lang)}</small></div></div><span className={`badge ${t.status==='open'?'warn':''}`}>{t.status==='open'?txt(lang,'قيد المتابعة','In progress'):txt(lang,'تم الحل','Resolved')}</span></div>)}
       <div className="disclaimer" style={{marginTop:15}}>{txt(lang,'لا توجد رسائل مباشرة أو دردشة متصلة؛ يظهر الطلب لدى فريق العمليات فقط.','No direct messaging or chat is connected; the ticket is visible to operations only.')}</div>
     </section>}
-    <div style={{marginTop:18}} className="disclaimer">{txt(lang,'واجهة تجريبية: لا يوجد تتبع GPS مباشر أو خرائط حية. المسار والمواقع توضيحية من دمشق.','Demo interface: no live GPS or map integration. Route and Damascus locations are illustrative.')}</div>
+    <div style={{marginTop:18}} className="disclaimer">{txt(lang,'واجهة تجريبية: لا يوجد تتبع GPS مباشر أو خرائط حية. المسار والمواقع توضيحية من الاذقية.','Demo interface: no live GPS or map integration. Route and Damascus locations are illustrative.')}</div>
   </main>;
 }
 function Rating({value,onRate,testId}:{value:number;onRate:(n:number)=>void;testId:string}) {
@@ -410,7 +533,7 @@ function Admin({lang,state,patch,notify}:{lang:Lang;state:State;patch:(fn:(s:Sta
         <PriceField label={txt(lang,'السعر لكل كيلومتر · ل.س','Price per km · SYP')} value={state.pricing.pricePerKm} onChange={v=>updatePrice('pricePerKm',v)} testId="input-price-km"/>
         <PriceField label={txt(lang,'الانتظار لكل دقيقة · ل.س','Waiting per minute · SYP')} value={state.pricing.waitingPerMinute} onChange={v=>updatePrice('waitingPerMinute',v)} testId="input-waiting-price"/>
         <hr className="divider"/><h3 className="section-title" style={{fontSize:14,marginBottom:12}}>{txt(lang,'مضاعفات الفئات','Category multipliers')}</h3>
-        <PriceField label={txt(lang,'رِحلة','Rihla')} value={state.pricing.categoryMultipliers.rihla} step={.05} onChange={v=>updateMultiplier('rihla',v)} testId="input-multiplier-rihla"/>
+        <PriceField label={txt(lang,'امان','Aman')} value={state.pricing.categoryMultipliers.rihla} step={.05} onChange={v=>updateMultiplier('rihla',v)} testId="input-multiplier-rihla"/>
         <PriceField label={txt(lang,'راحة','Comfort')} value={state.pricing.categoryMultipliers.comfort} step={.05} onChange={v=>updateMultiplier('comfort',v)} testId="input-multiplier-comfort"/>
         <PriceField label={txt(lang,'عائلية','Family')} value={state.pricing.categoryMultipliers.family} step={.05} onChange={v=>updateMultiplier('family',v)} testId="input-multiplier-family"/>
       </section>
@@ -457,7 +580,7 @@ function SettingsPage({lang,state,patch,notify}:{lang:Lang;state:State;patch:(fn
         <div className="disclaimer" style={{marginTop:18}}><ShieldCheck size={14} style={{verticalAlign:'middle',marginInlineEnd:5}}/>{txt(lang,'لا يوجد تسجيل دخول حقيقي. رقم الهاتف الظاهر بيانات توضيحية، ولا تُرسل رسائل SMS.','There is no real authentication. Phone details are illustrative; no SMS is sent.')}</div>
       </section>
     </div>
-    <section className="surface card-pad" style={{marginTop:18}}><h2 className="section-title">{txt(lang,'عن هذا العرض','About this demo')}</h2><p className="section-note" style={{lineHeight:1.7}}>{txt(lang,'رِحلة نموذج واجهة محلية لإدارة الرحلات. لا توجد خرائط مباشرة أو دفع أو دردشة أو تسويات مالية متصلة. بياناتك التجريبية تبقى في التخزين المحلي للمتصفح.','Rihla is a local ride-service interface prototype. No live maps, payment processing, chat, or financial settlement are connected. Demo data stays in this browser’s local storage.')}</p><button className="btn ghost small" onClick={()=>{if(window.confirm(txt(lang,'سيتم إعادة بيانات العرض إلى حالتها الأولية. هل تريد المتابعة؟','Reset all demo data to its initial state?'))){localStorage.removeItem('rihla-demo-v1');window.location.reload();}}} data-testid="button-reset-demo"><Download size={14}/>{txt(lang,'إعادة ضبط بيانات العرض','Reset demo data')}</button></section>
+    <section className="surface card-pad" style={{marginTop:18}}><h2 className="section-title">{txt(lang,'عن هذا العرض','About this demo')}</h2><p className="section-note" style={{lineHeight:1.7}}>{txt(lang,'امان نموذج واجهة محلية لإدارة الرحلات. لا توجد خرائط مباشرة أو دفع أو دردشة أو تسويات مالية متصلة. بياناتك التجريبية تبقى في التخزين المحلي للمتصفح.','Rihla is a local ride-service interface prototype. No live maps, payment processing, chat, or financial settlement are connected. Demo data stays in this browser’s local storage.')}</p><button className="btn ghost small" onClick={()=>{if(window.confirm(txt(lang,'سيتم إعادة بيانات العرض إلى حالتها الأولية. هل تريد المتابعة؟','Reset all demo data to its initial state?'))){localStorage.removeItem('rihla-demo-v1');window.location.reload();}}} data-testid="button-reset-demo"><Download size={14}/>{txt(lang,'إعادة ضبط بيانات العرض','Reset demo data')}</button></section>
   </main>;
 }
 
@@ -467,6 +590,6 @@ function HomeRedirect() {
   return null;
 }
 function RootApp() {
-  return <QueryClientProvider client={queryClient}><TooltipProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/,'')}><App/></WouterRouter><Toaster/></TooltipProvider></QueryClientProvider>;
+  return <QueryClientProvider client={queryClient}><TooltipProvider><WouterRouter base="/"><App/></WouterRouter><Toaster/></TooltipProvider></QueryClientProvider>;
 }
 export default RootApp;
