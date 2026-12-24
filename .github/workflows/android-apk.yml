@@ -5,50 +5,55 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # 1. Checkout repository
       - name: Checkout
         uses: actions/checkout@v4
+      # 2. Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # 3. Setup Java
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
           cache: 'gradle'
+      # 4. Install dependencies
       - name: Install dependencies
-        env:
-          npm_config_never_built_dependencies: ""
-          npm_config_only_built_dependencies: ""
-          PNPM_CONFIG_NEVER_BUILT_DEPENDENCIES: ""
-          PNPM_CONFIG_ONLY_BUILT_DEPENDENCIES: ""
         run: |
           npm install -g pnpm
-          pnpm config delete never-built-dependencies || true
-          pnpm config delete only-built-dependencies || true
-          pnpm install --no-frozen-lockfile --config.never-built-dependencies='[]' --config.only-built-dependencies='[]'
+          pnpm install --no-frozen-lockfile
+      # 5. Build Driver web app
       - name: Build web app (Driver)
         env:
           VITE_APP_ROLE: driver
           APP_ROLE: driver
         run: |
           pnpm --filter rihla build || pnpm run build
-          mkdir -p dist/public
-          if [ -d "dist" ] && [ ! -f "dist/public/index.html" ]; then
-            cp -r dist/* dist/public/ 2>/dev/null || true
+          if [ ! -f "dist/index.html" ] && [ ! -f "dist/public/index.html" ]; then
+            echo "ERROR: Build output index.html not found"
+            exit 1
           fi
+          mkdir -p dist/public
+          if [ -f "dist/index.html" ] && [ ! -f "dist/public/index.html" ]; then
+            cp dist/index.html dist/public/index.html
+          fi
+      # 6. Sync Capacitor Android
       - name: Sync Capacitor Android
         run: |
-          mkdir -p android/app/src/main/assets
           npx cap sync android
+      # 7. Build APK
       - name: Build APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+      # 8. Upload APK
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: driver-android-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
