@@ -1,79 +1,54 @@
 name: Build Driver Android APK
 on:
-workflow_dispatch:
+  workflow_dispatch:
 jobs:
-build:
-runs-on: ubuntu-latest
-steps:
-- name: Checkout
-uses: actions/checkout@v4
-- name: Setup Node.js
-uses: actions/setup-node@v4
-with:
-node-version: '22'
-- name: Setup Java
-uses: actions/setup-java@v4
-with:
-distribution: 'temurin'
-java-version: '21'
-cache: 'gradle'
-- name: Install dependencies
-env:
-npm_config_never_built_dependencies: ""
-npm_config_only_built_dependencies: ""
-PNPM_CONFIG_NEVER_BUILT_DEPENDENCIES: ""
-PNPM_CONFIG_ONLY_BUILT_DEPENDENCIES: ""
-run: |
-npm install -g pnpm
-pnpm config delete never-built-dependencies || true
-pnpm config delete only-built-dependencies || true
-pnpm install --no-frozen-lockfile --config.never-built-dependencies='[]' --config.only-built-dependencies='[]'
-- name: Configure Capacitor Local Bundle (Driver)
-run: |
-node - << 'EOF'
-const fs = require('fs');
-const cfg = import type { CapacitorConfig } from '@capacitor/cli'; const config: CapacitorConfig = { appId: 'com.amantaxi.driver', appName: 'أمان تاكسي - سائق', webDir: 'dist/public' }; export default config; ;
-fs.writeFileSync('capacitor.config.ts', cfg);
-EOF
-- name: Set Unique Driver Application ID
-run: |
-node - << 'EOF'
-const fs = require('fs');
-const gradlePath = 'android/app/build.gradle';
-if (fs.existsSync(gradlePath)) {
-let gradle = fs.readFileSync(gradlePath, 'utf8');
-gradle = gradle.replace(/applicationId\s+["'][^"']+["']/, "applicationId 'com.amantaxi.driver'");
-fs.writeFileSync(gradlePath, gradle);
-}
-const stringsPath = 'android/app/src/main/res/values/strings.xml';
-if (fs.existsSync(stringsPath)) {
-let xml = fs.readFileSync(stringsPath, 'utf8');
-xml = xml.replace(/<string name="app_name">.?</string>/, '<string name="app_name">أمان تاكسي - سائق</string>');
-xml = xml.replace(/<string name="title_activity_main">.?</string>/, '<string name="title_activity_main">أمان تاكسي - سائق</string>');
-fs.writeFileSync(stringsPath, xml);
-}
-EOF
-- name: Build web app (Driver)
-env:
-VITE_APP_ROLE: driver
-APP_ROLE: driver
-run: |
-pnpm --filter rihla build || pnpm run build
-mkdir -p dist/public
-if [ -d "dist" ] && [ ! -f "dist/public/index.html" ]; then
-cp -r dist/* dist/public/ 2>/dev/null || true
-fi
-- name: Sync Capacitor Android
-run: |
-mkdir -p android/app/src/main/assets
-npx cap sync android
-- name: Build APK
-working-directory: android
-run: |
-chmod +x gradlew
-./gradlew assembleDebug --no-daemon
-- name: Upload APK
-uses: actions/upload-artifact@v4
-with:
-name: driver-android-apk
-path: android/app/build/outputs/apk/debug/app-debug.apk
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+      - name: Install dependencies
+        env:
+          npm_config_never_built_dependencies: ""
+          npm_config_only_built_dependencies: ""
+          PNPM_CONFIG_NEVER_BUILT_DEPENDENCIES: ""
+          PNPM_CONFIG_ONLY_BUILT_DEPENDENCIES: ""
+        run: |
+          npm install -g pnpm
+          pnpm config delete never-built-dependencies || true
+          pnpm config delete only-built-dependencies || true
+          pnpm install --no-frozen-lockfile --config.never-built-dependencies='[]' --config.only-built-dependencies='[]'
+      - name: Build web app (Driver)
+        env:
+          VITE_APP_ROLE: driver
+          APP_ROLE: driver
+        run: |
+          pnpm --filter rihla build || pnpm run build
+          mkdir -p dist/public
+          if [ -d "dist" ] && [ ! -f "dist/public/index.html" ]; then
+            cp -r dist/* dist/public/ 2>/dev/null || true
+          fi
+      - name: Sync Capacitor Android
+        run: |
+          mkdir -p android/app/src/main/assets
+          npx cap sync android
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: driver-android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
