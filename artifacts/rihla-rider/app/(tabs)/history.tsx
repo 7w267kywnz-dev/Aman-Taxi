@@ -148,7 +148,7 @@ export default function HistoryScreen() {
   return (
     <ScreenFrame
       title={txt(lang, 'رحلاتي', 'My rides')}
-      subtitle={txt(lang, 'سجل رحلاتك وتقييم السائق بعد اكتمال الرحلة.', 'Your ride history and driver ratings in one place.')}
+      subtitle={txt(lang, 'سجل رحلاتك وتقييم السائق بعد اكتمال الAMAN TAXI.', 'Your ride history and driver ratings in one place.')}
     >
       {riderQuery.isLoading || ridesQuery.isLoading ? (
         <StatusMessage title={txt(lang, 'جارٍ تحميل سجل الرحلات', 'Loading ride history')} />
@@ -178,7 +178,7 @@ export default function HistoryScreen() {
       )}
       {rateMutation.isError ? (
         <AppText color={colors.destructive} style={{ fontSize: 12 }}>
-          {txt(lang, 'تعذر حفظ التقييم. ربما تم تقييم هذه الرحلة مسبقاً.', 'Could not save the rating. This ride may already be rated.')}
+          {txt(lang, 'تعذر حفظ التقييم. ربما تم تقييم هذه الAMAN TAXI مسبقاً.', 'Could not save the rating. This ride may already be rated.')}
         </AppText>
       ) : null}
     </ScreenFrame>

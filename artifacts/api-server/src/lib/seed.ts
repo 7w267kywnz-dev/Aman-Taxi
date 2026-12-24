@@ -119,7 +119,7 @@ export async function seedDemoData(): Promise<void> {
   ]);
 
   if (!riderOne || !riderTwo || !driverOne || !driverTwo) {
-    throw new Error("Failed to load Rihla demo profiles");
+    throw new Error("Failed to load Aman Taxi demo profiles");
   }
 
   await db
@@ -228,13 +228,13 @@ export async function seedDemoData(): Promise<void> {
   const ticketExists = await db
     .select({ id: supportTicketsTable.id })
     .from(supportTicketsTable)
-    .where(eq(supportTicketsTable.subject, "مفقودات الرحلة R-21003"))
+    .where(eq(supportTicketsTable.subject, "مفقودات الAMAN TAXI R-21003"))
     .then((rows) => rows.length > 0);
   if (!ticketExists) {
     await db.insert(supportTicketsTable).values({
       customerRole: "rider",
       customerId: riderOne.id,
-      subject: "مفقودات الرحلة R-21003",
+      subject: "مفقودات الAMAN TAXI R-21003",
       category: "lost_item",
       description: "تم نسيان حقيبة صغيرة في السيارة.",
       status: "open",

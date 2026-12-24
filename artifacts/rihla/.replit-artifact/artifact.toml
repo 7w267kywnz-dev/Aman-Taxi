@@ -1,9 +1,9 @@
 kind = "web"
 previewPath = "/"
-title = "Rihla — تطبيق النقل"
+title = "Aman Taxi — تطبيق النقل"
 description = "A bilingual-ready Arabic-first ride-hailing web app for passengers, drivers, and operations staff. Explore ride booking, driver trip workflows, and an operator dashboard in one responsive prototype."
 version = "1.0.0"
-id = "artifacts/rihla"
+id = "artifacts/Aman Taxi"
 router = "path"
 
 [[services]]
@@ -12,12 +12,12 @@ paths = [ "/" ]
 localPort = 25399
 
 [services.development]
-run = "pnpm --filter @workspace/rihla run dev"
+run = "pnpm --filter @workspace/Aman Taxi run dev"
 
 [services.production]
-build = [ "pnpm", "--filter", "@workspace/rihla", "run", "build" ]
+build = [ "pnpm", "--filter", "@workspace/Aman Taxi", "run", "build" ]
 serve = "static"
-publicDir = "artifacts/rihla/dist/public"
+publicDir = "artifacts/Aman Taxi/dist/public"
 
 [[services.production.rewrites]]
 from = "/*"

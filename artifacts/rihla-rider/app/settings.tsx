@@ -21,7 +21,7 @@ export default function SettingsScreen() {
             <Ionicons name="person-outline" size={22} color={colors.primary} />
           </View>
           <View style={{ flex: 1, gap: 3 }}>
-            <AppText weight="semibold" style={{ fontSize: 14 }}>{rider?.name ?? txt(lang, 'راكب رِحلة', 'Rihla rider')}</AppText>
+            <AppText weight="semibold" style={{ fontSize: 14 }}>{rider?.name ?? txt(lang, 'راكب امان', 'Aman Taxi rider')}</AppText>
             <AppText color={colors.mutedForeground} style={{ fontSize: 11 }}>{rider?.phone ?? '—'}</AppText>
             {rider?.email ? <AppText color={colors.mutedForeground} style={{ fontSize: 11 }}>{rider.email}</AppText> : null}
           </View>
@@ -50,13 +50,13 @@ export default function SettingsScreen() {
         <View style={{ height: 1, backgroundColor: colors.border }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <View style={{ flex: 1, gap: 3 }}>
-            <AppText weight="semibold" style={{ fontSize: 13 }}>{txt(lang, 'تفضيل تحديثات الرحلة', 'Ride update preference')}</AppText>
+            <AppText weight="semibold" style={{ fontSize: 13 }}>{txt(lang, 'تفضيل تحديثات الAMAN TAXI', 'Ride update preference')}</AppText>
             <AppText color={colors.mutedForeground} style={{ fontSize: 11 }}>
               {txt(lang, 'محفوظ على هذا الجهاز؛ لا تُرسل إشعارات فعلية.', 'Saved on this device; no push notifications are sent.')}
             </AppText>
           </View>
           <Switch
-            accessibilityLabel={txt(lang, 'تحديثات الرحلة', 'Ride updates')}
+            accessibilityLabel={txt(lang, 'تحديثات الAMAN TAXI', 'Ride updates')}
             testID="switch-trip-updates"
             value={tripUpdates}
             onValueChange={setTripUpdates}
@@ -69,7 +69,7 @@ export default function SettingsScreen() {
       <Panel style={{ gap: 8 }}>
         <AppText weight="bold" style={{ fontSize: 15 }}>{txt(lang, 'عن التطبيق', 'About this app')}</AppText>
         <AppText color={colors.mutedForeground} style={{ fontSize: 12, lineHeight: 19 }}>
-          {txt(lang, 'رِحلة — تطبيق مستقل للركاب، مرتبط بخدمة الرحلات المشتركة.', 'Rihla Rider — a dedicated passenger app connected to the shared ride service.')}
+          {txt(lang, 'Aman Taxi — تطبيق مستقل للركاب، مرتبط بخدمة الرحلات المشتركة.', 'Rihla Rider — a dedicated passenger app connected to the shared ride service.')}
         </AppText>
       </Panel>
     </ScreenFrame>

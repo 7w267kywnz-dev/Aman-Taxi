@@ -1,1 +1,1 @@
-- [Rihla product structure](rihla-product-structure.md) — passenger and driver experiences must be separate apps; operations is a separate admin dashboard.
+- Aman Taxi product structure](Aman Taxi-product-structure.md) — passenger and driver experiences must be separate apps; operations is a separate admin dashboard.

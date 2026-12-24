@@ -57,9 +57,9 @@ export function approximateDistanceKm(pickup: string, destination: string): numb
 export function rideStatusName(status: RideStatus, locale: Locale): string {
   const labels: Record<RideStatus, [string, string]> = {
     requested: ['بانتظار سائق', 'Finding a driver'],
-    accepted: ['تم قبول الرحلة', 'Driver assigned'],
+    accepted: ['تم قبول الAMAN TAXI', 'Driver assigned'],
     arrived: ['السائق وصل', 'Driver arrived'],
-    in_progress: ['الرحلة جارية', 'On the way'],
+    in_progress: ['الAMAN TAXI جارية', 'On the way'],
     completed: ['مكتملة', 'Completed'],
     cancelled: ['ملغاة', 'Cancelled'],
     rejected: ['لم تُقبل', 'Not accepted'],

@@ -207,7 +207,7 @@ function ActiveRideCard({
         <View style={{ flex: 1, gap: 4 }}>
           <Pill label={rideStatusName(ride.status, lang)} tone={statusColor(ride.status)} />
           <AppText weight="bold" style={{ fontSize: 18 }}>{txt(lang, 'رحلتك الحالية', 'Your current ride')}</AppText>
-          <AppText color={colors.mutedForeground} style={{ fontSize: 11 }}>{txt(lang, 'رقم الرحلة', 'Ride reference')} · {ride.referenceCode}</AppText>
+          <AppText color={colors.mutedForeground} style={{ fontSize: 11 }}>{txt(lang, 'رقم الAMAN TAXI', 'Ride reference')} · {ride.referenceCode}</AppText>
         </View>
         <Ionicons name="navigate-circle" size={34} color={colors.primary} />
       </View>
@@ -280,7 +280,7 @@ function ActiveRideCard({
 
       {(ride.status === 'requested' || ride.status === 'accepted') ? (
         <ActionButton
-          label={txt(lang, 'إلغاء الرحلة', 'Cancel ride')}
+          label={txt(lang, 'إلغاء الAMAN TAXI', 'Cancel ride')}
           icon="close-circle-outline"
           variant="soft"
           onPress={onRequestCancel}
@@ -423,7 +423,7 @@ export default function BookScreen() {
       <ScreenFrame title={txt(lang, 'تعذر الاتصال', 'Connection issue')}>
         <StatusMessage
           title={txt(lang, 'لم نتمكن من تحميل ملف الراكب', 'Could not load the rider profile')}
-          detail={txt(lang, 'أعد المحاولة بعد التأكد من أن خدمة رِحلة تعمل.', 'Retry after checking that the Rihla service is running.')}
+          detail={txt(lang, 'أعد المحاولة بعد التأكد من أن خدمة Aman Taxi تعمل.', 'Retry after checking that the Aman Taxi service is running.')}
           onRetry={() => void riderQuery.refetch()}
         />
       </ScreenFrame>
@@ -450,7 +450,7 @@ export default function BookScreen() {
           <ActiveRideCard ride={activeRide} onRequestCancel={() => setCancelVisible(true)} />
           {cancelMutation.isError ? (
             <AppText color={colors.destructive} style={{ fontSize: 12 }}>
-              {txt(lang, 'تعذر إلغاء الرحلة. أعد المحاولة.', 'Could not cancel the ride. Try again.')}
+              {txt(lang, 'تعذر إلغاء الAMAN TAXI. أعد المحاولة.', 'Could not cancel the ride. Try again.')}
             </AppText>
           ) : null}
         </>
@@ -458,7 +458,7 @@ export default function BookScreen() {
         <>
           <Panel style={{ gap: 14 }}>
             <SectionHeading
-              title={txt(lang, 'خط سير الرحلة', 'Your route')}
+              title={txt(lang, 'خط سير الAMAN TAXI', 'Your route')}
               detail={txt(lang, 'اختر موقعاً من القائمة. لا نستخدم تتبعاً حياً للموقع في هذه النسخة.', 'Choose from the location list. This build does not use live location tracking.')}
             />
             <Pressable
@@ -527,7 +527,7 @@ export default function BookScreen() {
           <Panel style={{ gap: 14 }}>
             <SectionHeading
               title={txt(lang, 'طريقة الدفع', 'Payment method')}
-              detail={txt(lang, 'اختر طريقة الدفع التي ستستخدمها بعد الرحلة.', 'Choose how you plan to pay after the ride.')}
+              detail={txt(lang, 'اختر طريقة الدفع التي ستستخدمها بعد الAMAN TAXI.', 'Choose how you plan to pay after the ride.')}
             />
             <View style={{ flexDirection: 'row', gap: 9 }}>
               {(['cash', 'sham_cash'] as const).map((method) => {
@@ -647,7 +647,7 @@ export default function BookScreen() {
               </AppText>
             ) : null}
             <ActionButton
-              label={txt(lang, 'اطلب الرحلة', 'Request ride')}
+              label={txt(lang, 'اطلب الAMAN TAXI', 'Request ride')}
               icon="arrow-forward"
               variant="gold"
               loading={createRideMutation.isPending}
@@ -662,7 +662,7 @@ export default function BookScreen() {
           {createRideMutation.isError ? (
             <StatusMessage
               title={txt(lang, 'لم يتم إرسال الطلب', 'Ride request was not sent')}
-              detail={txt(lang, 'راجع تفاصيل الرحلة ثم حاول مجدداً.', 'Review the ride details and try again.')}
+              detail={txt(lang, 'راجع تفاصيل الAMAN TAXI ثم حاول مجدداً.', 'Review the ride details and try again.')}
               onRetry={submitRide}
             />
           ) : null}

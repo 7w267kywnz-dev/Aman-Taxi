@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "رِحلة — تطبيق الراكب",
-    "slug": "rihla-rider",
+    "name": "Aman Taxi — تطبيق الراكب",
+    "slug": "Aman Taxi-rider",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "rihla-rider",
+    "scheme": "Aman Taxi-rider",
     "userInterfaceStyle": "automatic",
     "splash": {
       "image": "./assets/images/icon.png",

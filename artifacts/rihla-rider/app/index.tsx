@@ -30,7 +30,7 @@ export default function WelcomeScreen() {
             <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="navigate" size={22} color={colors.primary} />
             </View>
-            <AppText weight="bold" style={{ fontSize: 23 }}>رِحلة</AppText>
+            <AppText weight="bold" style={{ fontSize: 23 }}>Aman Taxi</AppText>
           </View>
           <Pressable
             accessibilityRole="button"
@@ -50,7 +50,7 @@ export default function WelcomeScreen() {
             source={require('@/assets/images/icon.png')}
             contentFit="contain"
             style={{ width: 148, height: 148, borderRadius: 36 }}
-            accessibilityLabel={txt(lang, 'أيقونة رِحلة', 'Rihla icon')}
+            accessibilityLabel={txt(lang, 'أيقونة Aman Taxi', 'Aman Taxi icon')}
           />
         </View>
 

@@ -83,7 +83,7 @@ export default function SupportScreen() {
       ) : (
         <>
           <Panel style={{ gap: 13 }}>
-            <AppText weight="bold" style={{ fontSize: 15 }}>{txt(lang, 'تواصل مع فريق رِحلة', 'Contact the Rihla team')}</AppText>
+            <AppText weight="bold" style={{ fontSize: 15 }}>{txt(lang, 'تواصل مع فريق Aman', 'Contact the Aman Taxi team')}</AppText>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
               {CATEGORIES.map((item) => {
                 const selected = item === category;

@@ -1,24 +1,24 @@
 kind = "mobile"
-previewPath = "/rihla-rider/"
-title = "رِحلة — تطبيق الراكب"
+previewPath = "/Aman Taxi-rider/"
+title = "Aman Taxi — تطبيق الراكب"
 description = "تطبيق هاتف مستقل للراكب لحجز الرحلات ومتابعتها وإدارة سجله ووجهاته المحفوظة والدعم، باللغة العربية والإنجليزية وبالاعتماد على خدمة Rihla المشتركة."
 version = "1.0.0"
-id = "artifacts/rihla-rider"
+id = "artifacts/Aman Taxi-rider"
 router = "expo-domain"
 
 [[services]]
 name = "expo"
 ensurePreviewReachable = "/status"
-paths = [ "/rihla-rider/" ]
+paths = [ "/Aman Taxi-rider/" ]
 localPort = 24738
 
 [services.development]
-run = "pnpm --filter @workspace/rihla-rider run dev"
+run = "pnpm --filter @workspace/Aman Taxi-rider run dev"
 
 [services.production]
-build = [ "pnpm", "--filter", "@workspace/rihla-rider", "run", "build" ]
-run = [ "pnpm", "--filter", "@workspace/rihla-rider", "run", "serve" ]
+build = [ "pnpm", "--filter", "@workspace/Aman Taxi-rider", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/Aman Taxi-rider", "run", "serve" ]
 
 [services.env]
 PORT = "24738"
-BASE_PATH = "/rihla-rider/"
+BASE_PATH = "/Aman Taxi-rider/"

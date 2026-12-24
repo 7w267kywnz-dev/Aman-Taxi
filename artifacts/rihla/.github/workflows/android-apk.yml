@@ -1,0 +1,81 @@
+name: Build Driver Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: |
+          npm install -g pnpm
+          pnpm install --no-frozen-lockfile --dangerously-allow-all-builds
+
+      - name: Build web app (Driver role)
+        env:
+          VITE_APP_ROLE: driver
+          PORT: 5173
+          BASE_PATH: /
+        run: npm run build
+
+      - name: Set Driver App ID & Name
+        run: |
+          if [ -f "capacitor.config.ts" ]; then
+            sed -i "s/appId: .*/appId: 'com.amantaxi.driver',/" capacitor.config.ts
+            sed -i "s/appName: .*/appName: 'أمان تاكسي - سائق',/" capacitor.config.ts
+          elif [ -f "capacitor.config.json" ]; then
+            node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('capacitor.config.json'));c.appId='com.amantaxi.driver';c.appName='أمان تاكسي - سائق';fs.writeFileSync('capacitor.config.json',JSON.stringify(c,null,2));"
+          fi
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Set Capacitor Server URL
+        run: |
+          node - << 'EOF'
+          const fs = require('fs');
+          if (fs.existsSync('capacitor.config.ts')) {
+            const cfg = `import type { CapacitorConfig } from '@capacitor/cli';
+          const config: CapacitorConfig = {
+            appId: 'com.amantaxi.driver',
+            appName: 'أمان تاكسي - سائق',
+            webDir: 'dist/public',
+            server: { url: 'https://app1.77autoltd-lattakia.com/driver', cleartext: false }
+          };
+          export default config;
+          `;
+            fs.writeFileSync('capacitor.config.ts', cfg);
+          }
+          EOF
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+      - name: Set Driver Package & Name in Android
+        run: |
+          if [ -f "android/app/build.gradle" ]; then
+            sed -i "s/applicationId \".*\"/applicationId \"com.amantaxi.driver\"/" android/app/build.gradle
+          fi
+          if [ -f "android/app/src/main/res/values/strings.xml" ]; then
+            sed -i "s/<string name=\"app_name\">.*<\/string>/<string name=\"app_name\">أمان تاكسي - سائق<\/string>/" android/app/src/main/res/values/strings.xml
+            sed -i "s/<string name=\"title_activity_main\">.*<\/string>/<string name=\"title_activity_main\">أمان تاكسي - سائق<\/string>/" android/app/src/main/res/values/strings.xml
+          fi
+      
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aman-Taxi-Driver-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk

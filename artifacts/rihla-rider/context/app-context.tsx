@@ -11,8 +11,8 @@ import {
 } from 'react';
 import type { Locale } from '@/constants/ride';
 
-const LANGUAGE_KEY = 'rihla-rider-language-v1';
-const TRIP_UPDATES_KEY = 'rihla-rider-trip-updates-v1';
+const LANGUAGE_KEY = 'Aman Taxi-rider-language-v1';
+const TRIP_UPDATES_KEY = 'Aman Taxi-rider-trip-updates-v1';
 
 type AppContextValue = {
   lang: Locale;

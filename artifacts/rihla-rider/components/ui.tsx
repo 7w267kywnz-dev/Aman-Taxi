@@ -207,7 +207,7 @@ export function ScreenFrame({
             <View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="navigate" size={18} color={colors.primary} />
             </View>
-            <AppText weight="bold" style={{ fontSize: 18, letterSpacing: -0.4 }}>رِحلة</AppText>
+            <AppText weight="bold" style={{ fontSize: 18, letterSpacing: -0.4 }}>Aman Taxi</AppText>
           </View>
           <IconButton
             icon={settings ? 'arrow-back' : 'settings-outline'}
