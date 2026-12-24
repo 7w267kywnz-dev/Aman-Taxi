@@ -40,10 +40,12 @@ jobs:
           if [ -f "dist/index.html" ] && [ ! -f "dist/public/index.html" ]; then
             cp dist/index.html dist/public/index.html
           fi
-      # 6. Sync Capacitor Android
       - name: Sync Capacitor Android
         run: |
-          npx cap sync android
+          echo "Installing Capacitor CLI..."
+          pnpm add -g @capacitor/cli
+          echo "Syncing Android..."
+          cap sync android
       # 7. Build APK
       - name: Build APK
         working-directory: android
