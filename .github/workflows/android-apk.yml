@@ -42,8 +42,15 @@ jobs:
           fi
       - name: Sync Capacitor Android
         run: |
-          mkdir -p android/app/src/main/assets
-          npx cap sync android
+          echo "Installing Capacitor packages..."
+          CORE_VERSION=$(node -p "require('@capacitor/core/package.json').version")
+          pnpm add -D @capacitor/cli@$CORE_VERSION
+          pnpm add @capacitor/android@$CORE_VERSION
+          echo "Checking Capacitor CLI..."
+          pnpm exec cap --version
+          echo "Syncing Android..."
+          pnpm exec cap sync android
+          echo "Capacitor sync completed successfully!"
       # 7. Build APK
       - name: Build APK
         working-directory: android
