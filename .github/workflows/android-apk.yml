@@ -43,9 +43,7 @@ jobs:
       - name: Sync Capacitor Android
         run: |
           echo "Installing Capacitor CLI..."
-          pnpm add -g @capacitor/cli
-          echo "Syncing Android..."
-          cap sync android
+          npx --yes @capacitor/cli sync android
       # 7. Build APK
       - name: Build APK
         working-directory: android
